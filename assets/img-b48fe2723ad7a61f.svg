@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="亲子趣味跑示意插图">
+  <rect width="800" height="500" fill="#e7f0e9"/>
+  <circle cx="96" cy="80" r="38" fill="#f6b73c"/>
+  <path d="M0 316 Q200 262 420 292 T800 282 V500 H0 Z" fill="#a8c8ae"/>
+  <path d="M0 402 Q260 362 520 388 T800 380 V500 H0 Z" fill="#e3d3ac"/>
+  <g stroke="#7fae8b" stroke-width="9" stroke-linecap="round"><path d="M700 300 V196"/><path d="M700 210 Q664 176 632 190 M700 204 Q716 164 756 158 M700 214 Q742 196 766 214"/></g>
+  <g stroke="#7fae8b" stroke-width="8" stroke-linecap="round"><path d="M70 330 V252"/><path d="M70 262 Q44 236 20 246 M70 258 Q84 226 116 222"/></g>
+  <g stroke-linecap="round" fill="none">
+    <g stroke="#d65c2f" stroke-width="17"><path d="M252 268 L226 330 M252 268 L292 316"/></g>
+    <path d="M252 196 v74" stroke="#d65c2f" stroke-width="26" stroke-linecap="round"/>
+    <path d="M250 214 L206 248 M254 212 L300 190" stroke="#d65c2f" stroke-width="15" stroke-linecap="round" fill="none"/>
+    <circle cx="252" cy="168" r="24" fill="#f2c297"/>
+    <path d="M228 160 a24 24 0 0 1 48 0 l4 10 h-56 Z" fill="#c33"/>
+    <rect x="224" y="168" width="56" height="9" rx="4" fill="#fff"/>
+  </g>
+  <g stroke-linecap="round" fill="none">
+    <g stroke="#176b53" stroke-width="17"><path d="M420 274 L392 334 M420 274 L466 320"/></g>
+    <path d="M420 202 v74" stroke="#176b53" stroke-width="26" stroke-linecap="round"/>
+    <path d="M418 220 L376 252 M422 218 L466 196" stroke="#176b53" stroke-width="15" stroke-linecap="round" fill="none"/>
+    <circle cx="420" cy="174" r="24" fill="#8a5a33"/>
+    <path d="M396 168 a24 24 0 0 1 48 0 Z" fill="#2e2a26"/>
+  </g>
+  <g stroke-linecap="round" fill="none">
+    <g stroke="#e39a2d" stroke-width="13"><path d="M566 316 L546 356 M566 316 L596 348"/></g>
+    <path d="M566 262 v56" stroke="#e39a2d" stroke-width="21" stroke-linecap="round"/>
+    <path d="M564 276 L532 298 M568 274 L600 258" stroke="#e39a2d" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <circle cx="566" cy="238" r="19" fill="#f2c297"/>
+    <path d="M547 234 a19 19 0 0 1 38 0 Z" fill="#5b3a1e"/>
+  </g>
+  <g fill="#d65c2f" opacity=".75"><circle cx="150" cy="356" r="7"/><circle cx="640" cy="342" r="7"/><circle cx="330" cy="368" r="6"/><circle cx="730" cy="392" r="6"/></g>
+  <g fill="#e39a2d" opacity=".8"><circle cx="196" cy="392" r="6"/><circle cx="486" cy="356" r="6"/><circle cx="96" cy="410" r="6"/></g>
+</svg>
