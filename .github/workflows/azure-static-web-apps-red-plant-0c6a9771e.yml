@@ -1,0 +1,70 @@
+# Deploy web app to Azure Static Web Apps
+#
+# One-time setup file for IvyFan19/sd-funday. Push to
+# .github/workflows/azure-static-web-apps-red-plant-0c6a9771e.yml
+# (via the GitHub connector push_files -- it is a small text file).
+#
+# What it does: on every push to main, deploys the repo contents to the
+# Azure Static Web App "sd-funday"
+# (https://red-plant-0c6a9771e.3.azurestaticapps.net).
+#
+# The repo already contains the BUILT site (index.html + assets/), so there
+# is no build step: skip_app_build: true tells the action to deploy
+# app_location ("/", the repo root) as-is.
+#
+# Required secret (one-time human step, see PLAN.md section 4):
+#   AZURE_STATIC_WEB_APPS_API_TOKEN
+#   = deployment token from the Azure portal: Static Web App sd-funday ->
+#     Overview -> Manage deployment token. Never paste the token in chat,
+#     never commit it. Add it at:
+#     https://github.com/IvyFan19/sd-funday/settings/secrets/actions
+#     (Settings -> Secrets and variables -> Actions -> New repository secret)
+#
+# First-run check: after pushing this file, watch the repo's Actions tab.
+# A green run means Azure updated; a red run fails visibly there and Azure
+# keeps serving the previous deploy -- nothing breaks for visitors.
+# If the action rejects skip_app_build/app_location, adjust the YAML here;
+# the daily sync flow itself does not change.
+name: Deploy web app to Azure Static Web Apps
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches:
+      - main
+
+jobs:
+  build_and_deploy:
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    runs-on: ubuntu-latest
+    name: Build and Deploy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Build And Deploy
+        id: builddeploy
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: "upload"
+          app_location: "/"
+          api_location: ""
+          output_location: ""
+          skip_app_build: true
+
+  close_pull_request:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    name: Close Pull Request
+    steps:
+      - name: Close Pull Request
+        id: closepullrequest
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: "close"
