@@ -24,6 +24,25 @@
         m=RE2.exec(s);if(m)return m[1];
         return '';
       }
+      // 分享链接还带分享者当时的页面语言（?lang=zh 等 8 种语言代码）：
+      // 一并在这里抓下来存进 window.__DL_LANG__ 并写进已保存的语言选择
+      // （localStorage 的 sd-lang-v1），主脚本初始化语言时就会优先用它，
+      // 点开链接的人直接看到分享者当时的语言。
+      var LANGS={zh:1,en:1,es:1,tl:1,vi:1,ar:1,ko:1,ja:1};
+      function langOf(s){
+        if(!s)return '';
+        var m=/(?:^|[?&#])lang=([a-zA-Z]{2})(?![a-zA-Z])/.exec(String(s));
+        if(!m)return '';
+        var l=m[1].toLowerCase();
+        return LANGS[l]?l:'';
+      }
+      function setDlLang(l){
+        if(!l||window.__DL_LANG__===l)return;
+        window.__DL_LANG__=l;
+        try{localStorage.setItem('sd-lang-v1',l)}catch(_){}
+        try{sessionStorage.setItem('sd-dl-lang',l)}catch(_){}
+        try{window.dispatchEvent(new CustomEvent('dl-lang'))}catch(_){}
+      }
       function scan(s){
         var t=tok(s);
         if(!t&&s){try{t=tok(decodeURIComponent(String(s)))}catch(_){}}
@@ -32,9 +51,15 @@
           try{sessionStorage.setItem('sd-dl-tok',t)}catch(_){}
           try{window.dispatchEvent(new CustomEvent('dl-token'))}catch(_){}
         }
+        // 语言只跟本站分享链接走：同一字符串里带活动编号、或来自本站
+        // 域名时才采纳，避免无关消息里的 lang= 误切语言。
+        var l=langOf(s);
+        if(!l&&s){try{l=langOf(decodeURIComponent(String(s)))}catch(_){}}
+        if(l&&(t||String(s).indexOf('sdtogether')>=0))setDlLang(l);
         return t;
       }
       window.__DL_TOK__='';
+      window.__DL_LANG__='';
       window.__dlScan=scan;
       function grab(){
         // 只读地址里的查询串与片段（编号只可能待在这两处），不读完整地址。
@@ -43,6 +68,12 @@
         try{scan(document.referrer||'')}catch(_){}
         try{if(window.parent&&window.parent!==window)scan(partsOf(window.parent))}catch(_){}
         try{if(window.top&&window.top!==window)scan(partsOf(window.top))}catch(_){}
+        // 地址来源（本页／外层页面地址、referrer）里的语言参数直接采纳：
+        // 分享链接就是从这些地址进来的。
+        try{setDlLang(langOf(partsOf(window)))}catch(_){}
+        try{setDlLang(langOf(document.referrer||''))}catch(_){}
+        try{if(window.parent&&window.parent!==window)setDlLang(langOf(partsOf(window.parent)))}catch(_){}
+        try{if(window.top&&window.top!==window)setDlLang(langOf(partsOf(window.top)))}catch(_){}
       }
       window.__dlGrab=grab;
       grab();
@@ -64,7 +95,7 @@
   <meta property="og:description" id="og-desc" content="San Diego 亲子活动日历：2026 年 11 月 30 日—12 月 26 日，圣地亚哥亲子活动、免费活动与周末去处。" />
   <meta property="og:image" id="og-image" content="https://muse.ai/s/san-diego-vxn6wxq6ykxhl3/r4Qc6yFVoWr1nC2GRnvmMIBkXpV8EZXi-ntXDaVAmUQ/assets/fallback.webp" />
   <meta property="og:type" id="og-type" content="website" />
-  <meta property="og:url" id="og-url" content="https://muse.ai/s/san-diego-vxn6wxq6ykxhl3/r4Qc6yFVoWr1nC2GRnvmMIBkXpV8EZXi-ntXDaVAmUQ" />
+  <meta property="og:url" id="og-url" content="https://www.sdtogether.com/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" id="tw-title" content="San Diego 亲子活动" />
   <meta name="twitter:description" id="tw-desc" content="San Diego 亲子活动日历：2026 年 11 月 30 日—12 月 26 日，圣地亚哥亲子活动、免费活动与周末去处。" />
@@ -186,6 +217,16 @@
     .lang-option.active{background:var(--ink);color:var(--paper)}
     .lang-option.active:hover{background:var(--ink)}
     @media(max-width:640px){.lang-bar{margin-bottom:12px}.lang-option{padding:11px 12px;font-size:14px}}
+    .search-bar{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding-inline-start:16px;padding-inline-end:8px;min-height:54px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+    .search-bar:focus-within{border-color:var(--ink)}
+    .search-bar>svg{flex:0 0 auto;color:var(--muted)}
+    .search-input{flex:1 1 auto;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:14px 0;outline:none;-webkit-appearance:none;appearance:none}
+    .search-input::placeholder{color:var(--muted);font-weight:500}
+    .search-clear{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:0;border-radius:50%;background:var(--green-2);color:var(--ink);cursor:pointer}
+    .search-clear[hidden]{display:none}
+    .search-clear:hover{background:var(--line)}
+    .search-clear:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    @media(max-width:640px){.search-bar{margin-bottom:12px}}
     [dir="rtl"] .event,[dir="rtl"] .time-option,[dir="rtl"] .fee-option,[dir="rtl"] .detail,[dir="rtl"] .desc{text-align:right}
     [dir="rtl"] .fee-menu{left:auto;right:0}
     [dir="rtl"] .time-menu{right:auto;left:0}
@@ -216,6 +257,8 @@
       <div><h1 id="page-title">San Diego 亲子活动日历</h1></div>
       <div class="week-card"><div class="label" id="wc-label">当前收录范围</div><strong id="wc-range">2026 年 11 月 30 日— 12 月 26 日</strong><span id="wc-next">下次更新：12 月 1 日 00:05</span></div>
     </section>
+
+    <div class="search-bar" role="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg><input class="search-input" id="search-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="搜索活动、地点…" aria-label="搜索活动"><button class="search-clear" id="search-clear" type="button" aria-label="清除搜索" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 
     <div class="tabs-wrap"><nav class="tabs" aria-label="按费用筛选">
       <button class="tab active" data-filter="all" aria-selected="true"><svg class="fi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>全部活动 <small id="all-count"></small></button>
@@ -278,20 +321,21 @@
     // —— 8 种语言（按圣地亚哥县人口）/ 8 languages: saved choice first, then browser language, default English ——
     const LANG_KEY='sd-lang-v1';
     const LANG_META={zh:{html:'zh-CN',name:'中文',dir:'ltr'},en:{html:'en',name:'English',dir:'ltr'},es:{html:'es',name:'Español',dir:'ltr'},tl:{html:'tl',name:'Tagalog',dir:'ltr'},vi:{html:'vi',name:'Tiếng Việt',dir:'ltr'},ar:{html:'ar',name:'العربية',dir:'rtl'},ko:{html:'ko',name:'한국어',dir:'ltr'},ja:{html:'ja',name:'日本語',dir:'ltr'}};
-    function detectLang(){try{const saved=localStorage.getItem(LANG_KEY);if(saved&&LANG_META[saved])return saved}catch(_){}
+    function detectLang(){try{const dl=window.__DL_LANG__;if(dl&&LANG_META[dl]){try{localStorage.setItem(LANG_KEY,dl)}catch(_){} return dl}}catch(_){}
+      try{const saved=localStorage.getItem(LANG_KEY);if(saved&&LANG_META[saved])return saved}catch(_){}
       const list=(navigator.languages&&navigator.languages.length)?navigator.languages:[(navigator.language||'')];
       for(let i=0;i<list.length;i++){const p=String(list[i]||'').toLowerCase().split('-')[0];if(LANG_META[p])return p;if(p==='fil')return 'tl'}
       return 'en'}
     let LANG=detectLang();
     const UI={
-      zh:{docTitle:'San Diego 亲子活动',h1:'San Diego 亲子活动日历',wcLabel:'当前收录范围',wcRange:'2026 年 11 月 30 日— 12 月 26 日',wcNext:'下次更新：12 月 1 日 00:05',all:'全部活动',free:'免费',paid:'收费/待确认',feeAria:'按费用筛选',timeAria:'按时间段筛选',myLoc:'我的位置',useGps:'使用当前位置',clear:'清除',locNote:'位置只存在你自己的浏览器里，不会上传；GPS 定位也不会把地址发给任何人。',savedLoc:'已保存你的位置，卡片显示的是直线距离。',noGeo:'这个浏览器不支持定位，暂时无法显示距离。',locating:'定位中…',gpsOk:'已使用当前位置，卡片上的直线距离已更新。',gpsFail:'没能获取当前位置（可能未授权定位，或定位超时），请允许定位后重试。',cleared:'已清除保存的位置。',empty:'这个筛选组合下暂时没有活动，换个时段或费用类别看看。',loadingMore:'正在加载更多活动…',badge:'非原图',noImg:'暂无图片',noImgAria:'暂无图片：来源未提供可用活动图片',noImgNote:'来源页面未提供可用活动图片。',mapTitle:'在 Google 地图打开这个地点',placeLabel:'地点（点开 Google 地图）',costLabel:'费用说明',distLabel:'直线距离',copy:'复制',copied:'已复制',copyFail:'复制失败',manualHint:'自动复制被浏览器拦住了，完整内容已显示在下面，长按选中即可复制：',share:'分享',source:'查看活动来源',close:'关闭',copyAddr:'复制地址',shareAria:'分享这个活动',distHint:'使用定位后显示距离',allDates:'所有时段',thisWeek:'本周',tgWeek:'感恩节周',distFmt:'直线距离约 {mi} mi',viewDetails:'查看 {t} 详情',langAria:'选择语言',thanksgiving:'感恩节',listSep:'、',fromPre:'',fromSuf:'起'},
-      en:{docTitle:'San Diego Family Events',h1:'San Diego Family Events Calendar',wcLabel:'Coverage',wcRange:'Nov 30 – Dec 26, 2026',wcNext:'Next update: Dec 1, 00:05',all:'All events',free:'Free',paid:'Paid / TBA',feeAria:'Filter by price',timeAria:'Filter by date',myLoc:'My location',useGps:'Use my location',clear:'Clear',locNote:'Your location is stored only in your own browser and is never uploaded; GPS positioning never sends your address to anyone.',savedLoc:'Your location is saved; cards show straight-line distance.',noGeo:'This browser doesn’t support location, so distance can’t be shown.',locating:'Locating…',gpsOk:'Using your current location; straight-line distances on the cards are updated.',gpsFail:'Couldn’t get your current location (permission denied or timed out). Allow location access and try again.',cleared:'Saved location cleared.',empty:'No events match this combination — try a different date range or price category.',loadingMore:'Loading more events…',badge:'Related image',noImg:'No photo',noImgAria:'No photo: the source provided no usable event image',noImgNote:'The source page provided no usable event photo.',mapTitle:'Open this place in Google Maps',placeLabel:'Location (opens Google Maps)',costLabel:'Price details',distLabel:'Straight-line distance',copy:'Copy',copied:'Copied',copyFail:'Copy failed',manualHint:'Automatic copy was blocked by the browser. The full text is shown below — long-press to select and copy it:',share:'Share',source:'View event source',close:'Close',copyAddr:'Copy address',shareAria:'Share this event',distHint:'Use location to see distance',allDates:'All dates',thisWeek:'This week',tgWeek:'Thanksgiving week',distFmt:'Straight-line ≈ {mi} mi',viewDetails:'View details: {t}',langAria:'Choose language',thanksgiving:'Thanksgiving',listSep:', ',fromPre:'From ',fromSuf:''},
-      es:{docTitle:'Eventos familiares en San Diego',h1:'Calendario de eventos familiares en San Diego',wcLabel:'Cobertura actual',wcRange:'30 nov – 26 dic 2026',wcNext:'Próxima actualización: 1 dic, 00:05',all:'Todos los eventos',free:'Gratis',paid:'De pago / por confirmar',feeAria:'Filtrar por precio',timeAria:'Filtrar por fecha',myLoc:'Mi ubicación',useGps:'Usar mi ubicación',clear:'Borrar',locNote:'Tu ubicación se guarda solo en tu propio navegador y nunca se sube; el GPS nunca envía tu dirección a nadie.',savedLoc:'Tu ubicación está guardada; las tarjetas muestran la distancia en línea recta.',noGeo:'Este navegador no admite ubicación, por lo que no se puede mostrar la distancia.',locating:'Buscando ubicación…',gpsOk:'Usando tu ubicación actual; las distancias en línea recta de las tarjetas están actualizadas.',gpsFail:'No se pudo obtener tu ubicación actual (permiso denegado o tiempo agotado). Permite el acceso a la ubicación e inténtalo de nuevo.',cleared:'Ubicación guardada borrada.',empty:'Ningún evento coincide con esta combinación: prueba con otro rango de fechas o categoría de precio.',loadingMore:'Cargando más eventos…',badge:'Imagen relacionada',noImg:'Sin foto',noImgAria:'Sin foto: la fuente no proporcionó una imagen utilizable del evento',noImgNote:'La página de origen no proporcionó una foto utilizable del evento.',mapTitle:'Abrir este lugar en Google Maps',placeLabel:'Lugar (abre Google Maps)',costLabel:'Detalles del precio',distLabel:'Distancia en línea recta',copy:'Copiar',copied:'Copiado',copyFail:'Error al copiar',manualHint:'El navegador bloqueó la copia automática. El texto completo aparece abajo: mantén presionado para seleccionarlo y copiarlo:',share:'Compartir',source:'Ver la fuente del evento',close:'Cerrar',copyAddr:'Copiar dirección',shareAria:'Compartir este evento',distHint:'Usa la ubicación para ver la distancia',allDates:'Todas las fechas',thisWeek:'Esta semana',tgWeek:'Semana de Acción de Gracias',distFmt:'Distancia en línea recta ≈ {mi} mi',viewDetails:'Ver detalles: {t}',langAria:'Elegir idioma',thanksgiving:'Acción de Gracias',listSep:', ',fromPre:'Desde el ',fromSuf:''},
-      tl:{docTitle:'Mga Family Event sa San Diego',h1:'Kalendaryo ng Mga Family Event sa San Diego',wcLabel:'Saklaw ngayon',wcRange:'Nob 30 – Dis 26, 2026',wcNext:'Susunod na update: Dis 1, 00:05',all:'Lahat ng event',free:'Libre',paid:'May bayad / TBA',feeAria:'I-filter ayon sa presyo',timeAria:'I-filter ayon sa petsa',myLoc:'Aking lokasyon',useGps:'Gamitin ang aking lokasyon',clear:'I-clear',locNote:'Ang lokasyon mo ay naka-save lang sa sarili mong browser at hindi kailanman ina-upload; hindi ipinapadala ng GPS ang address mo kaninuman.',savedLoc:'Naka-save na ang lokasyon mo; tuwid na distansya ang ipinapakita sa mga card.',noGeo:'Hindi sumusuporta ng lokasyon ang browser na ito, kaya hindi maipapakita ang distansya.',locating:'Hinahanap ang lokasyon…',gpsOk:'Ginagamit ang kasalukuyan mong lokasyon; na-update na ang mga tuwid na distansya sa mga card.',gpsFail:'Hindi makuha ang kasalukuyan mong lokasyon (tinanggihan ang pahintulot o nag-time out). Payagan ang access sa lokasyon at subukang muli.',cleared:'Na-clear na ang naka-save na lokasyon.',empty:'Walang event na tumutugma sa kombinasyong ito — subukan ang ibang saklaw ng petsa o kategorya ng presyo.',loadingMore:'Naglo-load ng higit pang event…',badge:'Kaugnay na larawan',noImg:'Walang larawan',noImgAria:'Walang larawan: walang magagamit na larawan ng event ang ibinigay ng source',noImgNote:'Walang magagamit na larawan ng event ang ibinigay ng source page.',mapTitle:'Buksan ang lugar na ito sa Google Maps',placeLabel:'Lugar (bubuksan ang Google Maps)',costLabel:'Mga detalye ng presyo',distLabel:'Tuwid na distansya',copy:'Kopyahin',copied:'Nakopya na',copyFail:'Hindi nakopya',manualHint:'Hinarang ng browser ang awtomatikong pagkopya. Buong nakalagay ang teksto sa ibaba — pindutin nang matagal para piliin at kopyahin ito:',share:'Ibahagi',source:'Tingnan ang source ng event',close:'Isara',copyAddr:'Kopyahin ang address',shareAria:'Ibahagi ang event na ito',distHint:'Gamitin ang lokasyon para makita ang distansya',allDates:'Lahat ng petsa',thisWeek:'Ngayong linggo',tgWeek:'Linggo ng Thanksgiving',distFmt:'Tuwid na distansya ≈ {mi} mi',viewDetails:'Tingnan ang mga detalye: {t}',langAria:'Pumili ng wika',thanksgiving:'Thanksgiving',listSep:', ',fromPre:'Mula ',fromSuf:''},
-      vi:{docTitle:'Sự kiện gia đình ở San Diego',h1:'Lịch sự kiện gia đình ở San Diego',wcLabel:'Phạm vi hiện tại',wcRange:'30 tháng 11 – 26 tháng 12, 2026',wcNext:'Cập nhật tiếp theo: 1 tháng 12, 00:05',all:'Tất cả sự kiện',free:'Miễn phí',paid:'Có phí / chờ xác nhận',feeAria:'Lọc theo giá',timeAria:'Lọc theo ngày',myLoc:'Vị trí của tôi',useGps:'Dùng vị trí của tôi',clear:'Xóa',locNote:'Vị trí của bạn chỉ được lưu trong trình duyệt của chính bạn và không bao giờ được tải lên; GPS không bao giờ gửi địa chỉ của bạn cho bất kỳ ai.',savedLoc:'Đã lưu vị trí của bạn; các thẻ hiển thị khoảng cách đường thẳng.',noGeo:'Trình duyệt này không hỗ trợ định vị nên không thể hiển thị khoảng cách.',locating:'Đang định vị…',gpsOk:'Đang dùng vị trí hiện tại của bạn; khoảng cách đường thẳng trên các thẻ đã được cập nhật.',gpsFail:'Không lấy được vị trí hiện tại của bạn (quyền bị từ chối hoặc quá thời gian chờ). Hãy cho phép truy cập vị trí và thử lại.',cleared:'Đã xóa vị trí đã lưu.',empty:'Không có sự kiện nào khớp với lựa chọn này — hãy thử khoảng ngày hoặc loại giá khác.',loadingMore:'Đang tải thêm sự kiện…',badge:'Hình ảnh liên quan',noImg:'Chưa có ảnh',noImgAria:'Chưa có ảnh: nguồn không cung cấp hình ảnh sự kiện khả dụng',noImgNote:'Trang nguồn không cung cấp ảnh sự kiện khả dụng.',mapTitle:'Mở địa điểm này trong Google Maps',placeLabel:'Địa điểm (mở Google Maps)',costLabel:'Chi tiết chi phí',distLabel:'Khoảng cách đường thẳng',copy:'Sao chép',copied:'Đã sao chép',copyFail:'Sao chép thất bại',manualHint:'Trình duyệt đã chặn sao chép tự động. Toàn bộ nội dung hiển thị bên dưới — nhấn giữ để chọn và sao chép:',share:'Chia sẻ',source:'Xem nguồn sự kiện',close:'Đóng',copyAddr:'Sao chép địa chỉ',shareAria:'Chia sẻ sự kiện này',distHint:'Dùng vị trí để xem khoảng cách',allDates:'Tất cả các ngày',thisWeek:'Tuần này',tgWeek:'Tuần Lễ Tạ Ơn',distFmt:'Khoảng cách đường thẳng ≈ {mi} mi',viewDetails:'Xem chi tiết: {t}',langAria:'Chọn ngôn ngữ',thanksgiving:'Lễ Tạ Ơn',listSep:', ',fromPre:'Từ ',fromSuf:''},
-      ar:{docTitle:'فعاليات عائلية في سان دييغو',h1:'تقويم الفعاليات العائلية في سان دييغو',wcLabel:'النطاق الحالي',wcRange:'30 نوفمبر – 26 ديسمبر 2026',wcNext:'التحديث التالي: 1 ديسمبر، 00:05',all:'كل الفعاليات',free:'مجاني',paid:'مدفوع / قيد التأكيد',feeAria:'تصفية حسب السعر',timeAria:'تصفية حسب التاريخ',myLoc:'موقعي',useGps:'استخدام موقعي',clear:'مسح',locNote:'يُحفظ موقعك في متصفحك فقط ولا يُرفع أبدًا؛ ولا يرسل نظام GPS عنوانك إلى أي شخص.',savedLoc:'تم حفظ موقعك؛ تعرض البطاقات المسافة بخط مستقيم.',noGeo:'هذا المتصفح لا يدعم تحديد الموقع، لذا لا يمكن عرض المسافة.',locating:'جارٍ تحديد الموقع…',gpsOk:'يتم استخدام موقعك الحالي؛ تم تحديث المسافات بخط مستقيم على البطاقات.',gpsFail:'تعذّر الحصول على موقعك الحالي (تم رفض الإذن أو انتهت المهلة). اسمح بالوصول إلى الموقع وحاول مرة أخرى.',cleared:'تم مسح الموقع المحفوظ.',empty:'لا توجد فعاليات تطابق هذا الاختيار — جرّب نطاق تواريخ أو فئة سعر مختلفة.',loadingMore:'جارٍ تحميل المزيد من الفعاليات…',badge:'صورة ذات صلة',noImg:'لا توجد صورة',noImgAria:'لا توجد صورة: لم يوفّر المصدر صورة فعالية صالحة للاستخدام',noImgNote:'لم توفّر صفحة المصدر صورة فعالية صالحة للاستخدام.',mapTitle:'فتح هذا المكان في خرائط Google',placeLabel:'المكان (يفتح خرائط Google)',costLabel:'تفاصيل السعر',distLabel:'المسافة بخط مستقيم',copy:'نسخ',copied:'تم النسخ',copyFail:'فشل النسخ',manualHint:'منع المتصفح النسخ التلقائي. يظهر النص كاملًا أدناه — اضغط مطولًا لتحديده ونسخه:',share:'مشاركة',source:'عرض مصدر الفعالية',close:'إغلاق',copyAddr:'نسخ العنوان',shareAria:'مشاركة هذه الفعالية',distHint:'استخدم الموقع لعرض المسافة',allDates:'كل التواريخ',thisWeek:'هذا الأسبوع',tgWeek:'أسبوع عيد الشكر',distFmt:'المسافة بخط مستقيم ≈ {mi} ميل',viewDetails:'عرض التفاصيل: {t}',langAria:'اختيار اللغة',thanksgiving:'عيد الشكر',listSep:'، ',fromPre:'ابتداءً من ',fromSuf:''},
-      ko:{docTitle:'샌디에이고 가족 행사',h1:'샌디에이고 가족 행사 캘린더',wcLabel:'현재 수록 범위',wcRange:'2026년 11월 30일 – 12월 26일',wcNext:'다음 업데이트: 12월 1일 00:05',all:'전체 행사',free:'무료',paid:'유료/미정',feeAria:'가격으로 필터',timeAria:'날짜로 필터',myLoc:'내 위치',useGps:'현재 위치 사용',clear:'지우기',locNote:'위치는 본인의 브라우저에만 저장되며 업로드되지 않습니다. GPS 위치 확인도 주소를 누구에게도 보내지 않습니다.',savedLoc:'위치가 저장되었습니다. 카드에는 직선 거리가 표시됩니다.',noGeo:'이 브라우저는 위치 확인을 지원하지 않아 거리를 표시할 수 없습니다.',locating:'위치 확인 중…',gpsOk:'현재 위치를 사용 중입니다. 카드의 직선 거리가 업데이트되었습니다.',gpsFail:'현재 위치를 가져오지 못했습니다(위치 권한이 거부되었거나 시간이 초과됨). 위치 접근을 허용한 뒤 다시 시도해 주세요.',cleared:'저장된 위치가 지워졌습니다.',empty:'이 조건에 맞는 행사가 없습니다. 다른 기간이나 가격 분류를 선택해 보세요.',loadingMore:'행사를 더 불러오는 중…',badge:'관련 이미지',noImg:'사진 없음',noImgAria:'사진 없음: 출처에서 사용 가능한 행사 이미지를 제공하지 않음',noImgNote:'출처 페이지에서 사용 가능한 행사 사진을 제공하지 않았습니다.',mapTitle:'Google 지도에서 이 장소 열기',placeLabel:'장소(Google 지도 열기)',costLabel:'요금 안내',distLabel:'직선 거리',copy:'복사',copied:'복사됨',copyFail:'복사 실패',manualHint:'브라우저가 자동 복사를 막았습니다. 아래에 전체 내용이 표시되어 있으니 길게 눌러 선택한 뒤 복사하세요:',share:'공유',source:'행사 출처 보기',close:'닫기',copyAddr:'주소 복사',shareAria:'이 행사 공유',distHint:'위치를 사용하면 거리가 표시됩니다',allDates:'전체 기간',thisWeek:'이번 주',tgWeek:'추수감사절 주',distFmt:'직선 거리 약 {mi} mi',viewDetails:'{t} 상세 보기',langAria:'언어 선택',thanksgiving:'추수감사절',listSep:', ',fromPre:'',fromSuf:'부터'},
-      ja:{docTitle:'サンディエゴの家族向けイベント',h1:'サンディエゴ家族向けイベントカレンダー',wcLabel:'現在の掲載範囲',wcRange:'2026年11月30日 – 12月26日',wcNext:'次回更新：12月1日 00:05',all:'すべてのイベント',free:'無料',paid:'有料／未定',feeAria:'料金で絞り込む',timeAria:'日付で絞り込む',myLoc:'現在地',useGps:'現在地を使う',clear:'クリア',locNote:'位置情報はご自身のブラウザにのみ保存され、アップロードされることはありません。GPS測位で住所が誰かに送信されることもありません。',savedLoc:'位置情報が保存されました。カードには直線距離が表示されます。',noGeo:'このブラウザは位置情報に対応していないため、距離を表示できません。',locating:'測位中…',gpsOk:'現在地を使用中です。カードの直線距離が更新されました。',gpsFail:'現在地を取得できませんでした（許可されていないか、タイムアウトしました）。位置情報の利用を許可して再試行してください。',cleared:'保存した位置情報をクリアしました。',empty:'この条件に合うイベントはありません。期間や料金カテゴリを変えてみてください。',loadingMore:'イベントを読み込み中…',badge:'関連画像',noImg:'画像なし',noImgAria:'画像なし：提供元に使用できるイベント画像がありません',noImgNote:'提供元のページに使用できるイベント写真がありませんでした。',mapTitle:'Googleマップでこの場所を開く',placeLabel:'場所（Googleマップを開く）',costLabel:'料金の詳細',distLabel:'直線距離',copy:'コピー',copied:'コピーしました',copyFail:'コピーに失敗しました',manualHint:'ブラウザが自動コピーをブロックしました。全文が下に表示されています。長押しして選択し、コピーしてください：',share:'共有',source:'イベントの情報元を見る',close:'閉じる',copyAddr:'住所をコピー',shareAria:'このイベントを共有',distHint:'位置情報を使うと距離が表示されます',allDates:'すべての期間',thisWeek:'今週',tgWeek:'感謝祭の週',distFmt:'直線距離 約{mi} mi',viewDetails:'{t}の詳細を見る',langAria:'言語を選択',thanksgiving:'感謝祭',listSep:'、',fromPre:'',fromSuf:'から'}
+      zh:{searchPh:'搜索活动、地点…',searchAria:'搜索活动',clearSearch:'清除搜索',noResults:'没有找到相关活动，换个关键词试试。',docTitle:'San Diego 亲子活动',h1:'San Diego 亲子活动日历',wcLabel:'当前收录范围',wcRange:'2026 年 11 月 30 日— 12 月 26 日',wcNext:'下次更新：12 月 1 日 00:05',all:'全部活动',free:'免费',paid:'收费/待确认',feeAria:'按费用筛选',timeAria:'按时间段筛选',myLoc:'我的位置',useGps:'使用当前位置',clear:'清除',locNote:'位置只存在你自己的浏览器里，不会上传；GPS 定位也不会把地址发给任何人。',savedLoc:'已保存你的位置，卡片显示的是直线距离。',noGeo:'这个浏览器不支持定位，暂时无法显示距离。',locating:'定位中…',gpsOk:'已使用当前位置，卡片上的直线距离已更新。',gpsFail:'没能获取当前位置（可能未授权定位，或定位超时），请允许定位后重试。',cleared:'已清除保存的位置。',empty:'这个筛选组合下暂时没有活动，换个时段或费用类别看看。',loadingMore:'正在加载更多活动…',badge:'非原图',noImg:'暂无图片',noImgAria:'暂无图片：来源未提供可用活动图片',noImgNote:'来源页面未提供可用活动图片。',mapTitle:'在 Google 地图打开这个地点',placeLabel:'地点（点开 Google 地图）',costLabel:'费用说明',distLabel:'直线距离',copy:'复制',copied:'已复制',copyFail:'复制失败',manualHint:'自动复制被浏览器拦住了，完整内容已显示在下面，长按选中即可复制：',share:'分享',source:'查看活动来源',close:'关闭',copyAddr:'复制地址',shareAria:'分享这个活动',distHint:'使用定位后显示距离',allDates:'所有时段',thisWeek:'本周',tgWeek:'感恩节周',distFmt:'直线距离约 {mi} mi',viewDetails:'查看 {t} 详情',langAria:'选择语言',thanksgiving:'感恩节',listSep:'、',fromPre:'',fromSuf:'起'},
+      en:{searchPh:'Search events, places…',searchAria:'Search events',clearSearch:'Clear search',noResults:'No events found — try a different keyword.',docTitle:'San Diego Family Events',h1:'San Diego Family Events Calendar',wcLabel:'Coverage',wcRange:'Nov 30 – Dec 26, 2026',wcNext:'Next update: Dec 1, 00:05',all:'All events',free:'Free',paid:'Paid / TBA',feeAria:'Filter by price',timeAria:'Filter by date',myLoc:'My location',useGps:'Use my location',clear:'Clear',locNote:'Your location is stored only in your own browser and is never uploaded; GPS positioning never sends your address to anyone.',savedLoc:'Your location is saved; cards show straight-line distance.',noGeo:'This browser doesn’t support location, so distance can’t be shown.',locating:'Locating…',gpsOk:'Using your current location; straight-line distances on the cards are updated.',gpsFail:'Couldn’t get your current location (permission denied or timed out). Allow location access and try again.',cleared:'Saved location cleared.',empty:'No events match this combination — try a different date range or price category.',loadingMore:'Loading more events…',badge:'Related image',noImg:'No photo',noImgAria:'No photo: the source provided no usable event image',noImgNote:'The source page provided no usable event photo.',mapTitle:'Open this place in Google Maps',placeLabel:'Location (opens Google Maps)',costLabel:'Price details',distLabel:'Straight-line distance',copy:'Copy',copied:'Copied',copyFail:'Copy failed',manualHint:'Automatic copy was blocked by the browser. The full text is shown below — long-press to select and copy it:',share:'Share',source:'View event source',close:'Close',copyAddr:'Copy address',shareAria:'Share this event',distHint:'Use location to see distance',allDates:'All dates',thisWeek:'This week',tgWeek:'Thanksgiving week',distFmt:'Straight-line ≈ {mi} mi',viewDetails:'View details: {t}',langAria:'Choose language',thanksgiving:'Thanksgiving',listSep:', ',fromPre:'From ',fromSuf:''},
+      es:{searchPh:'Buscar eventos, lugares…',searchAria:'Buscar eventos',clearSearch:'Borrar búsqueda',noResults:'No se encontraron eventos: prueba con otra palabra clave.',docTitle:'Eventos familiares en San Diego',h1:'Calendario de eventos familiares en San Diego',wcLabel:'Cobertura actual',wcRange:'30 nov – 26 dic 2026',wcNext:'Próxima actualización: 1 dic, 00:05',all:'Todos los eventos',free:'Gratis',paid:'De pago / por confirmar',feeAria:'Filtrar por precio',timeAria:'Filtrar por fecha',myLoc:'Mi ubicación',useGps:'Usar mi ubicación',clear:'Borrar',locNote:'Tu ubicación se guarda solo en tu propio navegador y nunca se sube; el GPS nunca envía tu dirección a nadie.',savedLoc:'Tu ubicación está guardada; las tarjetas muestran la distancia en línea recta.',noGeo:'Este navegador no admite ubicación, por lo que no se puede mostrar la distancia.',locating:'Buscando ubicación…',gpsOk:'Usando tu ubicación actual; las distancias en línea recta de las tarjetas están actualizadas.',gpsFail:'No se pudo obtener tu ubicación actual (permiso denegado o tiempo agotado). Permite el acceso a la ubicación e inténtalo de nuevo.',cleared:'Ubicación guardada borrada.',empty:'Ningún evento coincide con esta combinación: prueba con otro rango de fechas o categoría de precio.',loadingMore:'Cargando más eventos…',badge:'Imagen relacionada',noImg:'Sin foto',noImgAria:'Sin foto: la fuente no proporcionó una imagen utilizable del evento',noImgNote:'La página de origen no proporcionó una foto utilizable del evento.',mapTitle:'Abrir este lugar en Google Maps',placeLabel:'Lugar (abre Google Maps)',costLabel:'Detalles del precio',distLabel:'Distancia en línea recta',copy:'Copiar',copied:'Copiado',copyFail:'Error al copiar',manualHint:'El navegador bloqueó la copia automática. El texto completo aparece abajo: mantén presionado para seleccionarlo y copiarlo:',share:'Compartir',source:'Ver la fuente del evento',close:'Cerrar',copyAddr:'Copiar dirección',shareAria:'Compartir este evento',distHint:'Usa la ubicación para ver la distancia',allDates:'Todas las fechas',thisWeek:'Esta semana',tgWeek:'Semana de Acción de Gracias',distFmt:'Distancia en línea recta ≈ {mi} mi',viewDetails:'Ver detalles: {t}',langAria:'Elegir idioma',thanksgiving:'Acción de Gracias',listSep:', ',fromPre:'Desde el ',fromSuf:''},
+      tl:{searchPh:'Maghanap ng event, lugar…',searchAria:'Maghanap ng mga event',clearSearch:'I-clear ang paghahanap',noResults:'Walang nahanap na event — subukan ang ibang keyword.',docTitle:'Mga Family Event sa San Diego',h1:'Kalendaryo ng Mga Family Event sa San Diego',wcLabel:'Saklaw ngayon',wcRange:'Nob 30 – Dis 26, 2026',wcNext:'Susunod na update: Dis 1, 00:05',all:'Lahat ng event',free:'Libre',paid:'May bayad / TBA',feeAria:'I-filter ayon sa presyo',timeAria:'I-filter ayon sa petsa',myLoc:'Aking lokasyon',useGps:'Gamitin ang aking lokasyon',clear:'I-clear',locNote:'Ang lokasyon mo ay naka-save lang sa sarili mong browser at hindi kailanman ina-upload; hindi ipinapadala ng GPS ang address mo kaninuman.',savedLoc:'Naka-save na ang lokasyon mo; tuwid na distansya ang ipinapakita sa mga card.',noGeo:'Hindi sumusuporta ng lokasyon ang browser na ito, kaya hindi maipapakita ang distansya.',locating:'Hinahanap ang lokasyon…',gpsOk:'Ginagamit ang kasalukuyan mong lokasyon; na-update na ang mga tuwid na distansya sa mga card.',gpsFail:'Hindi makuha ang kasalukuyan mong lokasyon (tinanggihan ang pahintulot o nag-time out). Payagan ang access sa lokasyon at subukang muli.',cleared:'Na-clear na ang naka-save na lokasyon.',empty:'Walang event na tumutugma sa kombinasyong ito — subukan ang ibang saklaw ng petsa o kategorya ng presyo.',loadingMore:'Naglo-load ng higit pang event…',badge:'Kaugnay na larawan',noImg:'Walang larawan',noImgAria:'Walang larawan: walang magagamit na larawan ng event ang ibinigay ng source',noImgNote:'Walang magagamit na larawan ng event ang ibinigay ng source page.',mapTitle:'Buksan ang lugar na ito sa Google Maps',placeLabel:'Lugar (bubuksan ang Google Maps)',costLabel:'Mga detalye ng presyo',distLabel:'Tuwid na distansya',copy:'Kopyahin',copied:'Nakopya na',copyFail:'Hindi nakopya',manualHint:'Hinarang ng browser ang awtomatikong pagkopya. Buong nakalagay ang teksto sa ibaba — pindutin nang matagal para piliin at kopyahin ito:',share:'Ibahagi',source:'Tingnan ang source ng event',close:'Isara',copyAddr:'Kopyahin ang address',shareAria:'Ibahagi ang event na ito',distHint:'Gamitin ang lokasyon para makita ang distansya',allDates:'Lahat ng petsa',thisWeek:'Ngayong linggo',tgWeek:'Linggo ng Thanksgiving',distFmt:'Tuwid na distansya ≈ {mi} mi',viewDetails:'Tingnan ang mga detalye: {t}',langAria:'Pumili ng wika',thanksgiving:'Thanksgiving',listSep:', ',fromPre:'Mula ',fromSuf:''},
+      vi:{searchPh:'Tìm sự kiện, địa điểm…',searchAria:'Tìm sự kiện',clearSearch:'Xóa tìm kiếm',noResults:'Không tìm thấy sự kiện nào — hãy thử từ khóa khác.',docTitle:'Sự kiện gia đình ở San Diego',h1:'Lịch sự kiện gia đình ở San Diego',wcLabel:'Phạm vi hiện tại',wcRange:'30 tháng 11 – 26 tháng 12, 2026',wcNext:'Cập nhật tiếp theo: 1 tháng 12, 00:05',all:'Tất cả sự kiện',free:'Miễn phí',paid:'Có phí / chờ xác nhận',feeAria:'Lọc theo giá',timeAria:'Lọc theo ngày',myLoc:'Vị trí của tôi',useGps:'Dùng vị trí của tôi',clear:'Xóa',locNote:'Vị trí của bạn chỉ được lưu trong trình duyệt của chính bạn và không bao giờ được tải lên; GPS không bao giờ gửi địa chỉ của bạn cho bất kỳ ai.',savedLoc:'Đã lưu vị trí của bạn; các thẻ hiển thị khoảng cách đường thẳng.',noGeo:'Trình duyệt này không hỗ trợ định vị nên không thể hiển thị khoảng cách.',locating:'Đang định vị…',gpsOk:'Đang dùng vị trí hiện tại của bạn; khoảng cách đường thẳng trên các thẻ đã được cập nhật.',gpsFail:'Không lấy được vị trí hiện tại của bạn (quyền bị từ chối hoặc quá thời gian chờ). Hãy cho phép truy cập vị trí và thử lại.',cleared:'Đã xóa vị trí đã lưu.',empty:'Không có sự kiện nào khớp với lựa chọn này — hãy thử khoảng ngày hoặc loại giá khác.',loadingMore:'Đang tải thêm sự kiện…',badge:'Hình ảnh liên quan',noImg:'Chưa có ảnh',noImgAria:'Chưa có ảnh: nguồn không cung cấp hình ảnh sự kiện khả dụng',noImgNote:'Trang nguồn không cung cấp ảnh sự kiện khả dụng.',mapTitle:'Mở địa điểm này trong Google Maps',placeLabel:'Địa điểm (mở Google Maps)',costLabel:'Chi tiết chi phí',distLabel:'Khoảng cách đường thẳng',copy:'Sao chép',copied:'Đã sao chép',copyFail:'Sao chép thất bại',manualHint:'Trình duyệt đã chặn sao chép tự động. Toàn bộ nội dung hiển thị bên dưới — nhấn giữ để chọn và sao chép:',share:'Chia sẻ',source:'Xem nguồn sự kiện',close:'Đóng',copyAddr:'Sao chép địa chỉ',shareAria:'Chia sẻ sự kiện này',distHint:'Dùng vị trí để xem khoảng cách',allDates:'Tất cả các ngày',thisWeek:'Tuần này',tgWeek:'Tuần Lễ Tạ Ơn',distFmt:'Khoảng cách đường thẳng ≈ {mi} mi',viewDetails:'Xem chi tiết: {t}',langAria:'Chọn ngôn ngữ',thanksgiving:'Lễ Tạ Ơn',listSep:', ',fromPre:'Từ ',fromSuf:''},
+      ar:{searchPh:'ابحث عن فعالية أو مكان…',searchAria:'بحث في الفعاليات',clearSearch:'مسح البحث',noResults:'لم يتم العثور على فعاليات مطابقة — جرّب كلمة أخرى.',docTitle:'فعاليات عائلية في سان دييغو',h1:'تقويم الفعاليات العائلية في سان دييغو',wcLabel:'النطاق الحالي',wcRange:'30 نوفمبر – 26 ديسمبر 2026',wcNext:'التحديث التالي: 1 ديسمبر، 00:05',all:'كل الفعاليات',free:'مجاني',paid:'مدفوع / قيد التأكيد',feeAria:'تصفية حسب السعر',timeAria:'تصفية حسب التاريخ',myLoc:'موقعي',useGps:'استخدام موقعي',clear:'مسح',locNote:'يُحفظ موقعك في متصفحك فقط ولا يُرفع أبدًا؛ ولا يرسل نظام GPS عنوانك إلى أي شخص.',savedLoc:'تم حفظ موقعك؛ تعرض البطاقات المسافة بخط مستقيم.',noGeo:'هذا المتصفح لا يدعم تحديد الموقع، لذا لا يمكن عرض المسافة.',locating:'جارٍ تحديد الموقع…',gpsOk:'يتم استخدام موقعك الحالي؛ تم تحديث المسافات بخط مستقيم على البطاقات.',gpsFail:'تعذّر الحصول على موقعك الحالي (تم رفض الإذن أو انتهت المهلة). اسمح بالوصول إلى الموقع وحاول مرة أخرى.',cleared:'تم مسح الموقع المحفوظ.',empty:'لا توجد فعاليات تطابق هذا الاختيار — جرّب نطاق تواريخ أو فئة سعر مختلفة.',loadingMore:'جارٍ تحميل المزيد من الفعاليات…',badge:'صورة ذات صلة',noImg:'لا توجد صورة',noImgAria:'لا توجد صورة: لم يوفّر المصدر صورة فعالية صالحة للاستخدام',noImgNote:'لم توفّر صفحة المصدر صورة فعالية صالحة للاستخدام.',mapTitle:'فتح هذا المكان في خرائط Google',placeLabel:'المكان (يفتح خرائط Google)',costLabel:'تفاصيل السعر',distLabel:'المسافة بخط مستقيم',copy:'نسخ',copied:'تم النسخ',copyFail:'فشل النسخ',manualHint:'منع المتصفح النسخ التلقائي. يظهر النص كاملًا أدناه — اضغط مطولًا لتحديده ونسخه:',share:'مشاركة',source:'عرض مصدر الفعالية',close:'إغلاق',copyAddr:'نسخ العنوان',shareAria:'مشاركة هذه الفعالية',distHint:'استخدم الموقع لعرض المسافة',allDates:'كل التواريخ',thisWeek:'هذا الأسبوع',tgWeek:'أسبوع عيد الشكر',distFmt:'المسافة بخط مستقيم ≈ {mi} ميل',viewDetails:'عرض التفاصيل: {t}',langAria:'اختيار اللغة',thanksgiving:'عيد الشكر',listSep:'، ',fromPre:'ابتداءً من ',fromSuf:''},
+      ko:{searchPh:'행사, 장소 검색…',searchAria:'행사 검색',clearSearch:'검색 지우기',noResults:'관련 행사를 찾지 못했습니다. 다른 검색어를 입력해 보세요.',docTitle:'샌디에이고 가족 행사',h1:'샌디에이고 가족 행사 캘린더',wcLabel:'현재 수록 범위',wcRange:'2026년 11월 30일 – 12월 26일',wcNext:'다음 업데이트: 12월 1일 00:05',all:'전체 행사',free:'무료',paid:'유료/미정',feeAria:'가격으로 필터',timeAria:'날짜로 필터',myLoc:'내 위치',useGps:'현재 위치 사용',clear:'지우기',locNote:'위치는 본인의 브라우저에만 저장되며 업로드되지 않습니다. GPS 위치 확인도 주소를 누구에게도 보내지 않습니다.',savedLoc:'위치가 저장되었습니다. 카드에는 직선 거리가 표시됩니다.',noGeo:'이 브라우저는 위치 확인을 지원하지 않아 거리를 표시할 수 없습니다.',locating:'위치 확인 중…',gpsOk:'현재 위치를 사용 중입니다. 카드의 직선 거리가 업데이트되었습니다.',gpsFail:'현재 위치를 가져오지 못했습니다(위치 권한이 거부되었거나 시간이 초과됨). 위치 접근을 허용한 뒤 다시 시도해 주세요.',cleared:'저장된 위치가 지워졌습니다.',empty:'이 조건에 맞는 행사가 없습니다. 다른 기간이나 가격 분류를 선택해 보세요.',loadingMore:'행사를 더 불러오는 중…',badge:'관련 이미지',noImg:'사진 없음',noImgAria:'사진 없음: 출처에서 사용 가능한 행사 이미지를 제공하지 않음',noImgNote:'출처 페이지에서 사용 가능한 행사 사진을 제공하지 않았습니다.',mapTitle:'Google 지도에서 이 장소 열기',placeLabel:'장소(Google 지도 열기)',costLabel:'요금 안내',distLabel:'직선 거리',copy:'복사',copied:'복사됨',copyFail:'복사 실패',manualHint:'브라우저가 자동 복사를 막았습니다. 아래에 전체 내용이 표시되어 있으니 길게 눌러 선택한 뒤 복사하세요:',share:'공유',source:'행사 출처 보기',close:'닫기',copyAddr:'주소 복사',shareAria:'이 행사 공유',distHint:'위치를 사용하면 거리가 표시됩니다',allDates:'전체 기간',thisWeek:'이번 주',tgWeek:'추수감사절 주',distFmt:'직선 거리 약 {mi} mi',viewDetails:'{t} 상세 보기',langAria:'언어 선택',thanksgiving:'추수감사절',listSep:', ',fromPre:'',fromSuf:'부터'},
+      ja:{searchPh:'イベント・場所を検索…',searchAria:'イベントを検索',clearSearch:'検索をクリア',noResults:'関連するイベントが見つかりませんでした。別のキーワードをお試しください。',docTitle:'サンディエゴの家族向けイベント',h1:'サンディエゴ家族向けイベントカレンダー',wcLabel:'現在の掲載範囲',wcRange:'2026年11月30日 – 12月26日',wcNext:'次回更新：12月1日 00:05',all:'すべてのイベント',free:'無料',paid:'有料／未定',feeAria:'料金で絞り込む',timeAria:'日付で絞り込む',myLoc:'現在地',useGps:'現在地を使う',clear:'クリア',locNote:'位置情報はご自身のブラウザにのみ保存され、アップロードされることはありません。GPS測位で住所が誰かに送信されることもありません。',savedLoc:'位置情報が保存されました。カードには直線距離が表示されます。',noGeo:'このブラウザは位置情報に対応していないため、距離を表示できません。',locating:'測位中…',gpsOk:'現在地を使用中です。カードの直線距離が更新されました。',gpsFail:'現在地を取得できませんでした（許可されていないか、タイムアウトしました）。位置情報の利用を許可して再試行してください。',cleared:'保存した位置情報をクリアしました。',empty:'この条件に合うイベントはありません。期間や料金カテゴリを変えてみてください。',loadingMore:'イベントを読み込み中…',badge:'関連画像',noImg:'画像なし',noImgAria:'画像なし：提供元に使用できるイベント画像がありません',noImgNote:'提供元のページに使用できるイベント写真がありませんでした。',mapTitle:'Googleマップでこの場所を開く',placeLabel:'場所（Googleマップを開く）',costLabel:'料金の詳細',distLabel:'直線距離',copy:'コピー',copied:'コピーしました',copyFail:'コピーに失敗しました',manualHint:'ブラウザが自動コピーをブロックしました。全文が下に表示されています。長押しして選択し、コピーしてください：',share:'共有',source:'イベントの情報元を見る',close:'閉じる',copyAddr:'住所をコピー',shareAria:'このイベントを共有',distHint:'位置情報を使うと距離が表示されます',allDates:'すべての期間',thisWeek:'今週',tgWeek:'感謝祭の週',distFmt:'直線距離 約{mi} mi',viewDetails:'{t}の詳細を見る',langAria:'言語を選択',thanksgiving:'感謝祭',listSep:'、',fromPre:'',fromSuf:'から'}
     };
     function T(k){const u=UI[LANG];if(u&&u[k]!==undefined)return u[k];return UI.zh[k]!==undefined?UI.zh[k]:k}
     const COUNT_FMT={zh:n=>n+' 项',en:n=>n+' event'+(n===1?'':'s'),es:n=>n+' eventos',tl:n=>n+' event',vi:n=>n+' sự kiện',ar:n=>n+' فعالية',ko:n=>n+'개',ja:n=>n+' 件'};
@@ -2620,15 +2664,20 @@
     const icons={pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg>',car:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14a2 2 0 0 1 2 2v4h-2.5m-13.5 0H3v-4a2 2 0 0 1 2-2Zm1.5 6a1.8 1.8 0 1 0 0-.01M17.5 17a1.8 1.8 0 1 0 0-.01"/></svg>',straight:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M6.8 17.2 17.2 6.8" stroke-dasharray="3 3.4"/></svg>',ext:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'};
     let filter='all';
     let timeRange='all';
+    let searchQuery='';
     const inTimeRange=e=>{if(timeRange==='all')return true;const parts=timeRange.split('|');return e.group>=parts[0]&&e.group<=parts[1]};
+    // 搜索在已本地化的活动数据上匹配（derivedEvents 按当前语言给出标题／
+    // 地点／描述），所以中文页面搜中文、英文页面搜英文；多个词要全部命中。
+    const inSearch=e=>{if(!searchQuery)return true;const hay=((e.title||'')+'\n'+(e.place||'')+'\n'+(e.address||'')+'\n'+(e.desc||'')).toLowerCase();return searchQuery.split(/\s+/).every(w=>hay.indexOf(w)>=0)};
     const sourceName=url=>{try{return new URL(url).hostname.replace(/^www\./,'')}catch(_){return '活动来源'}};
     // —— 分享深链与 Open Graph 卡片：分享本站 ?event=<uid> 链接，点开直达本站并弹出该活动详情 ——
     const SITE_NAME='San Diego 亲子活动';
     const SITE_DESC='San Diego 亲子活动日历：2026 年 11 月 30 日—12 月 26 日，圣地亚哥亲子活动、免费活动与周末去处。';
     const DEFAULT_OG_IMAGE='assets/img-238730675e9b18f8.webp';
-    // 分享链接一律用公开链接拼，绝不用当前页面地址：
-    // 在 Muse App 内嵌沙盒 iframe 里当前页面地址是内部网关地址，复制出去别人点不开。
-    const PUBLIC_BASE='https://muse.ai/s/san-diego-vxn6wxq6ykxhl3/r4Qc6yFVoWr1nC2GRnvmMIBkXpV8EZXi-ntXDaVAmUQ';
+    // 分享链接一律用本站正式域名拼，绝不用当前页面地址：
+    // 在 Muse App 内嵌沙盒 iframe 里当前页面地址是内部网关地址，复制出去别人点不开；
+    // 正式域名 sdtogether.com 与 muse.ai 公开链接是同一份页面，接收端逻辑通用。
+    const PUBLIC_BASE='https://www.sdtogether.com';
     function absoluteUrl(rel){try{return new URL(rel,PUBLIC_BASE+'/').toString()}catch(_){return rel}}
     // —— 活动短编号：分享链接不用内部 uid（形如 fleet-week@2026-11-15），改用纯
     // URL 安全字符的短编号 fleet-week--20261115（活动 id + -- + 日期数字）。
@@ -2651,12 +2700,14 @@
       if(m)return {uid:m[1]+'@'+m[2],id:m[1]};
       return {uid:'',id:t};
     }
-    // 深链在三个位置同时带上同一个短编号：查询串 ?event=、片段路由 #/event/。
-    // 公开链接外壳、网关重定向或消息应用在打开链接时可能丢掉其中一份
-    // （查询串常被重定向丢弃，片段不发送给服务器），哪份活下来页面就用哪份。
-    // #/event/<编号> 同时也是详情弹窗自己的地址形态：弹窗打开时本页地址就
-    // 同步成这个形态（见 syncUrlForEvent），弹窗本身“有 URL”。
-    function deepLinkFor(e){const tok=eventTokenFor(e);return PUBLIC_BASE+'?event='+tok+'#/event/'+tok}
+    // 深链形态：正式域名 + ?lang=<分享者当前语言> + 片段路由 #/event/<编号>，
+    // 例如 https://www.sdtogether.com/?lang=zh#/event/gaylord-ice--20261130。
+    // 语言放 # 之前的查询串里，接收端加载时先按它切换并保存语言、再打开
+    // 对应活动（见 <head> 捕获脚本与 detectLang）。活动编号只走片段路由：
+    // 它同时也是详情弹窗自己的地址形态（弹窗打开时本页地址就同步成这个
+    // 形态，见 syncUrlForEvent），且片段不会被网关重定向丢掉。接收端仍
+    // 兼容旧链接的 ?event=<编号> 形态，之前发出去的链接照样能打开。
+    function deepLinkFor(e){const tok=eventTokenFor(e);return PUBLIC_BASE+'/?lang='+LANG+'#/event/'+tok}
     // 弹窗打开时把本页地址同步为该活动的专属地址（#/event/<编号>），关弹窗时
     // 清掉。这样用户停在弹窗上时，地址栏／页面地址就是这个活动的地址，直接
     // 复制当前地址发出去，对方点开也是这个活动；接收端靠轮询与 hashchange
@@ -2759,12 +2810,28 @@
       calendar.innerHTML='';
       const view=derivedEvents();
       currentView=view;
-      const match=e=>(filter==='all'||e.type===filter)&&inTimeRange(e);
+      const match=e=>(filter==='all'||e.type===filter)&&inTimeRange(e)&&inSearch(e);
       const groups=[...new Set(view.filter(match).map(e=>e.group))];
       feed={view:view,match:match,groups:groups,next:0};
-      if(!groups.length){const empty=document.createElement('div');empty.className='empty';empty.style.display='block';empty.textContent=T('empty');calendar.appendChild(empty);feed=null;return;}
+      if(!groups.length){const empty=document.createElement('div');empty.className='empty';empty.style.display='block';empty.textContent=searchQuery?T('noResults'):T('empty');calendar.appendChild(empty);feed=null;return;}
       appendBatch();
     }
+    // —— 顶部搜索框：输入实时过滤（防抖 120ms），清除按钮一键清空恢复
+    // 全部；搜索框在 #calendar 之外，render() 重建列表不会让输入丢焦点。
+    // Esc 也可清空。搜索与费用／时间筛选共用 render() 的 match，叠加生效。
+    const searchInput=document.getElementById('search-input');
+    const searchClearBtn=document.getElementById('search-clear');
+    let searchTimer=null;
+    function applySearch(){
+      searchQuery=searchInput.value.trim().toLowerCase();
+      if(searchClearBtn)searchClearBtn.hidden=!searchInput.value;
+      render();
+    }
+    if(searchInput){
+      searchInput.addEventListener('input',()=>{if(searchClearBtn)searchClearBtn.hidden=!searchInput.value;if(searchTimer)clearTimeout(searchTimer);searchTimer=setTimeout(applySearch,120)});
+      searchInput.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&searchInput.value){searchInput.value='';applySearch()}});
+    }
+    if(searchClearBtn)searchClearBtn.addEventListener('click',()=>{searchInput.value='';applySearch();searchInput.focus()});
     // 卡片点击 / 键盘打开详情：事件委托挂在 #calendar 上一次即可，
     // 后续批次追加的卡片不用逐个重新绑定。
     calendar.addEventListener('click',ev=>{
@@ -3021,6 +3088,8 @@
       const cpBtn=document.getElementById('dialog-copy');cpBtn.textContent=T('copy');cpBtn.setAttribute('aria-label',T('copyAddr'));
       const mcHint=document.getElementById('manual-copy-hint');if(mcHint)mcHint.textContent=T('manualHint');
       document.getElementById('lang-btn-label').textContent=(LANG_META[LANG]||{}).name||LANG;
+      const searchInputEl=document.getElementById('search-input');if(searchInputEl){searchInputEl.placeholder=T('searchPh');searchInputEl.setAttribute('aria-label',T('searchAria'))}
+      const searchClearEl=document.getElementById('search-clear');if(searchClearEl)searchClearEl.setAttribute('aria-label',T('clearSearch'));
       document.getElementById('lang-btn').setAttribute('aria-label',T('langAria'));
       document.getElementById('lang-menu').setAttribute('aria-label',T('langAria'));
       document.querySelectorAll('.lang-option').forEach(o=>{const on=o.dataset.lang===LANG;o.classList.toggle('active',on);o.setAttribute('aria-selected',String(on))});
@@ -3148,6 +3217,17 @@
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)openShared()});
       // <head> 捕获脚本抓到外壳迟递进来的编号时派发这个事件，立刻重试。
       window.addEventListener('dl-token',()=>openShared());
+      // 语言参数迟到（外壳加载后才把完整链接递进来）时：先切到链接里的
+      // 语言（setLang 会保存选择并重渲染），已打开的分享活动随即按新语言
+      // 重开一遍弹窗；还没打开的由 openShared 接着处理。
+      window.addEventListener('dl-lang',()=>{
+        try{
+          const l=window.__DL_LANG__;
+          if(!l||l===LANG||!LANG_META[l])return;
+          setLang(l);
+          if(openedUid)setTimeout(()=>{try{const t=resolveTarget();if(t&&t.uid===openedUid)openEvent(t)}catch(_){}},700);
+        }catch(_){}
+      });
       // 有些外壳把深链地址通过 postMessage 转交给内嵌页面：消息不管是
       // 字符串还是任意形状的对象（链接可能藏在任何字段里），整体序列化
       // 后拿来扫描一次，扫到 event 编号就试着打开。
