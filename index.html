@@ -93,13 +93,13 @@
   <meta name="description" id="meta-desc" content="San Diego 亲子活动日历：2026 年 11 月 30 日—12 月 26 日，圣地亚哥亲子活动、免费活动与周末去处。" />
   <meta property="og:title" id="og-title" content="San Diego 亲子活动" />
   <meta property="og:description" id="og-desc" content="San Diego 亲子活动日历：2026 年 11 月 30 日—12 月 26 日，圣地亚哥亲子活动、免费活动与周末去处。" />
-  <meta property="og:image" id="og-image" content="https://muse.ai/s/san-diego-vxn6wxq6ykxhl3/r4Qc6yFVoWr1nC2GRnvmMIBkXpV8EZXi-ntXDaVAmUQ/assets/fallback.webp" />
+  <meta property="og:image" id="og-image" content="https://www.sdtogether.com/assets/fallback.webp" />
   <meta property="og:type" id="og-type" content="website" />
   <meta property="og:url" id="og-url" content="https://www.sdtogether.com/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" id="tw-title" content="San Diego 亲子活动" />
   <meta name="twitter:description" id="tw-desc" content="San Diego 亲子活动日历：2026 年 11 月 30 日—12 月 26 日，圣地亚哥亲子活动、免费活动与周末去处。" />
-  <meta name="twitter:image" id="tw-image" content="https://muse.ai/s/san-diego-vxn6wxq6ykxhl3/r4Qc6yFVoWr1nC2GRnvmMIBkXpV8EZXi-ntXDaVAmUQ/assets/fallback.webp" />
+  <meta name="twitter:image" id="tw-image" content="https://www.sdtogether.com/assets/fallback.webp" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap');
     :root{
@@ -2700,14 +2700,13 @@
       if(m)return {uid:m[1]+'@'+m[2],id:m[1]};
       return {uid:'',id:t};
     }
-    // 深链形态：正式域名 + ?lang=<分享者当前语言> + 片段路由 #/event/<编号>，
-    // 例如 https://www.sdtogether.com/?lang=zh#/event/gaylord-ice--20261130。
-    // 语言放 # 之前的查询串里，接收端加载时先按它切换并保存语言、再打开
-    // 对应活动（见 <head> 捕获脚本与 detectLang）。活动编号只走片段路由：
-    // 它同时也是详情弹窗自己的地址形态（弹窗打开时本页地址就同步成这个
-    // 形态，见 syncUrlForEvent），且片段不会被网关重定向丢掉。接收端仍
-    // 兼容旧链接的 ?event=<编号> 形态，之前发出去的链接照样能打开。
-    function deepLinkFor(e){const tok=eventTokenFor(e);return PUBLIC_BASE+'/?lang='+LANG+'#/event/'+tok}
+    // 分享链接形态：正式域名的活动预览页 + ?lang=<分享者当前语言>，
+    // 例如 https://www.sdtogether.com/e/gaylord-ice--20261130.html?lang=zh。
+    // 预览页部署在 Azure 上，自带该活动自己的 og:image，分享出去能显示
+    // 活动配图；点开预览页会自动跳回本站活动详情并保持语言。接收端仍
+    // 兼容旧链接形态（?lang=xx#/event/<编号>、?event=<编号>），之前发出
+    // 去的链接照样能打开。
+    function deepLinkFor(e){const tok=eventTokenFor(e);return PUBLIC_BASE+'/e/'+tok+'.html?lang='+LANG}
     // 弹窗打开时把本页地址同步为该活动的专属地址（#/event/<编号>），关弹窗时
     // 清掉。这样用户停在弹窗上时，地址栏／页面地址就是这个活动的地址，直接
     // 复制当前地址发出去，对方点开也是这个活动；接收端靠轮询与 hashchange
@@ -2727,14 +2726,14 @@
         try{window.location.hash=''}catch(__){}
       }
     }
-    // 分享简介：活动标题 + 日期时间 + 地点。openEvent 收到的是当前语言下已本地化的活动
-    // （derivedEvents 已按 LANG 本地化标题/日期/时间/地点），所以 8 种语言下简介都跟随当前页面语言，
+    // 分享简介：只留活动标题 + 地点两行（按用户要求去掉日期时间行，分享出去就是
+    // 「名字一行、地址一行、链接一行」）。openEvent 收到的是当前语言下已本地化的活动
+    // （derivedEvents 已按 LANG 本地化标题/地点），所以 8 种语言下简介都跟随当前页面语言，
     // 不另写固定文案。地点、场馆名与地址本身按站内规则不翻译。
     function shareTextFor(e){
       if(!e)return SITE_NAME;
-      const when=[e.dayLabel,e.date,e.time].filter(Boolean).join(' · ');
       const where=e.place||e.address||'';
-      return [e.title,when,where].filter(Boolean).join('\n');
+      return [e.title,where].filter(Boolean).join('\n');
     }
     function sharePayloadFor(e){
       const url=deepLinkFor(e);
@@ -2984,9 +2983,9 @@
     });
     const shareBtn=document.getElementById('dialog-share');
     let shareResetTimer=null;
-    // 分享内容 = 一段简介文字 + 本站深链，整体作为一条消息发出去：
-    // 简介在前（活动标题 + 日期时间 + 地点），链接在后（公开链接 + 短编号深链，见 deepLinkFor），
-    // 对方在 iMessage 等应用里先看到简介、再看到链接，点链接进本站并自动弹出该活动详情。
+    // 分享内容 = 一段简介文字 + 活动预览页链接，整体作为一条消息发出去：
+    // 简介在前（活动标题 + 地点），链接在后（预览页地址，见 deepLinkFor），
+    // 对方在 iMessage 等应用里先看到简介、再看到链接，点链接进预览页并自动跳回该活动详情。
     // 关键：调系统分享时只传 text（简介与链接已合并在同一段文字里），不再单独传 url 字段——
     // iOS 的分享面板在同时收到 text 和 url 时会只保留 url、生成链接预览并丢掉 text，
     // 接收方就只剩一条光秃秃的链接、没有简介（这正是之前分享出去看不到简介的原因）。
