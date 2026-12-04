@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
+  <meta name="color-scheme" content="dark" />
   <script>
     // —— 深链编号最早捕获：公开链接打开本页时，本页是被外层页面嵌着加载的，
     // 分享编号（?event= / #/event/）可能只在外层页面地址上、只在 referrer 里，
@@ -47,9 +47,10 @@
         var t=tok(s);
         if(!t&&s){try{t=tok(decodeURIComponent(String(s)))}catch(_){}}
         if(t){
+          var changed=window.__DL_TOK__!==t;
           window.__DL_TOK__=t;
           try{sessionStorage.setItem('sd-dl-tok',t)}catch(_){}
-          try{window.dispatchEvent(new CustomEvent('dl-token'))}catch(_){}
+          if(changed){try{window.dispatchEvent(new CustomEvent('dl-token'))}catch(_){}}
         }
         // 语言只跟本站分享链接走：同一字符串里带活动编号、或来自本站
         // 域名时才采纳，避免无关消息里的 lang= 误切语言。
@@ -101,146 +102,244 @@
   <meta name="twitter:description" id="tw-desc" content="San Diego 亲子活动日历：2026 年 12 月 4 日—12 月 26 日，圣地亚哥亲子活动、免费活动与周末去处。" />
   <meta name="twitter:image" id="tw-image" content="https://www.sdtogether.com/assets/fallback.webp" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap');
     :root{
-      color-scheme:light dark;
-      --paper:#ededee;--ink:#232326;--muted:#5f5f64;--surface:#f9f9fa;--line:#d5d5d8;--link:#0b57d0;
-      --green:#176b53;--green-2:#e3e3e6;--orange:#d65c2f;--orange-2:#fee5d2;--sun:#f6b73c;
-      --hl-bg:#eab308;--hl-text:#211a00;--hl-soft:#fef3a0;--hl-border:rgba(90,66,0,.38);
-      --shadow:0 16px 38px rgba(0,0,0,.10);--radius:22px;
+      color-scheme:dark;
+      --paper:#131314;--ink:#f4f4f5;--muted:#a6a6ac;--faint:#7d7d84;
+      --surface:#1e1e20;--surface-2:#28282c;--line:#2e2e33;
+      --link:#8ab4f8;
+      --green:#2f9e6e;--green-bright:#57d99a;--green-2:#22302a;--pill-bg:#173528;--pill-tx:#5bd69a;
+      --orange:#ff986b;--orange-2:#3a2620;--orange-deep:#9c4a26;--sun:#f6b73c;
+      --hl-bg:#ffd60a;--hl-text:#211a00;--hl-soft:rgba(255,214,10,.13);--hl-border:rgba(255,214,10,.42);
+      --shadow:0 18px 42px rgba(0,0,0,.45);--radius:18px;
     }
-    @media(prefers-color-scheme:dark){
-      :root{--paper:#262628;--ink:#f2f2f3;--muted:#b9b9be;--surface:#333335;--line:#4b4b4f;--link:#8ab4f8;
-        --green:#63c59e;--green-2:#404043;--orange:#ff986b;--orange-2:#492a20;--sun:#ffc65a;
-        --hl-bg:#ffd60a;--hl-text:#211a00;--hl-soft:rgba(255,214,10,.20);--hl-border:rgba(255,214,10,.55);
-        --shadow:0 18px 42px rgba(0,0,0,.32)}
-      .week-card{background:var(--ink);color:var(--paper);border-color:transparent;box-shadow:var(--shadow)}
-    }
-    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans SC","DM Sans",sans-serif;line-height:1.5}
-    button,a{font:inherit} button{color:inherit} a{color:inherit}.shell{width:min(1180px,calc(100% - 32px));margin:auto;padding:34px 0 64px}
-    .intro{display:grid;grid-template-columns:1.4fr .6fr;gap:24px;align-items:end;margin-bottom:20px}
-    h1{font-size:clamp(30px,4.3vw,58px);line-height:1.05;letter-spacing:-.04em;margin:0 0 12px;font-weight:900;max-width:760px}
-    .lead{margin:0;color:var(--muted);font-size:clamp(15px,1.8vw,19px);max-width:680px}.week-card{background:transparent;color:var(--ink);padding:20px 22px;border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:16px}
-    .week-card .label{font-size:12px;font-weight:700;opacity:.68;letter-spacing:.08em}.week-card strong{display:block;font-size:22px;line-height:1.2;margin:5px 0}.week-card span{font-size:13px;opacity:.76}
-    .tabs-wrap{position:sticky;top:0;z-index:20;padding:10px 0;background:transparent;display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .tabs{display:flex;gap:7px;padding:0;width:max-content;max-width:100%}
-    .tab{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;border-radius:11px;padding:10px 18px;cursor:pointer;font-weight:700;white-space:nowrap}.tab small{display:inline-flex;align-items:center;justify-content:center;margin-left:6px;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:var(--line);font-size:11px}
-    .fi{flex:0 0 auto}
-    .fee-opt-txt,.fee-btn-ico{display:inline-flex;align-items:center}
-    .fee-opt-txt{gap:7px}
-    .fee-btn-ico{gap:0}
-    .tab.active[data-filter="all"]{background:var(--surface);color:var(--ink);font-weight:800;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 32%,var(--line)),0 2px 10px rgba(0,0,0,.05)}.tab.active[data-filter="free"]{background:var(--green);color:#fff}.tab.active[data-filter="paid"]{background:var(--orange);color:#fff}.tab.active small{background:rgba(255,255,255,.22)}.tab.active[data-filter="all"] small{background:var(--line);color:var(--ink)}
-    .time-filter{position:relative;flex:0 0 auto;margin-left:auto}
-    .time-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:10px 14px;cursor:pointer;font-weight:700;white-space:nowrap;line-height:1.2;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-    .time-btn svg{flex:0 0 auto}
-    .time-btn .chev{transition:transform .16s ease;opacity:.72}
-    .time-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
-    .time-btn:focus-visible,.time-option:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-    .time-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:252px;max-width:calc(100vw - 20px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:40}
-    .time-menu[hidden]{display:none}
-    .time-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:transparent;border-radius:9px;padding:10px 12px;cursor:pointer;font-weight:600;text-align:left;white-space:nowrap}
-    .time-option:hover{background:var(--green-2)}
-    .time-option.active{background:var(--ink);color:var(--paper)}
-    .time-option.active:hover{background:var(--ink)}
-    .holiday-tag{font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--hl-bg);color:var(--hl-text);border:1px solid var(--hl-border);white-space:nowrap}
-    .time-option.active .holiday-tag{background:var(--hl-bg);color:var(--hl-text);border-color:var(--hl-border)}
-    .time-option.is-holiday:not(.active),.time-option.is-thisweek:not(.active){background:var(--hl-soft)}
-    .fee-filter{display:none;position:relative;flex:0 0 auto}
-    .fee-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:10px 14px;cursor:pointer;font-weight:700;white-space:nowrap;line-height:1.2;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-    .fee-btn small{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:rgba(255,255,255,.22);font-size:11px}
-    .fee-btn[data-f="all"]{background:var(--surface);color:var(--ink);border-color:var(--line)}
-    .fee-btn[data-f="all"] small{background:var(--line);color:var(--ink)}
-    .fee-btn[data-f="free"]{background:var(--green);color:#fff;border-color:transparent}
-    .fee-btn[data-f="paid"]{background:var(--orange);color:#fff;border-color:transparent}
-    .fee-btn .chev{transition:transform .16s ease;opacity:.72;flex:0 0 auto}
-    .fee-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
-    .fee-btn:focus-visible,.fee-option:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-    .fee-menu{position:absolute;left:0;top:calc(100% + 8px);min-width:212px;max-width:calc(100vw - 20px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:40}
-    .fee-menu[hidden]{display:none}
-    .fee-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:transparent;border-radius:9px;padding:10px 12px;cursor:pointer;font-weight:600;text-align:left;white-space:nowrap}
-    .fee-option:hover{background:var(--green-2)}
-    .fee-option.active{background:var(--ink);color:var(--paper)}
-    .fee-option.active:hover{background:var(--ink)}
-    .fee-option small{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:var(--line);font-size:11px}
-    .fee-option.active small{background:rgba(255,255,255,.22)}
-    .my-loc{margin:12px 0 4px;padding:14px 16px;border:1px solid var(--line);background:var(--surface);border-radius:14px}
-    .my-loc-title{font-weight:800;font-size:14px;display:flex;align-items:center;gap:7px;margin-bottom:10px}
-    .my-loc-title svg{flex:0 0 auto;color:var(--orange)}
-    .my-loc-row{display:flex;gap:8px;flex-wrap:wrap}
-    .my-loc-btn{flex:0 0 auto;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700;font-size:14px;line-height:1.35;white-space:nowrap}
-    .my-loc-btn.primary{background:var(--ink);color:var(--paper);border-color:transparent}
-    .my-loc-btn:hover{filter:brightness(1.05)}
-    .my-loc-btn:disabled{opacity:.55;cursor:wait}
-    .my-loc-btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-    .my-loc-note{margin:9px 0 0;font-size:12px;color:var(--muted)}
-    .my-loc-status{margin:7px 0 0;font-size:12.5px;font-weight:600;color:var(--green)}
-    .my-loc-status:empty{display:none}
-    .my-loc-status.err{color:var(--orange)}
-    .dist.is-hint{color:var(--muted);font-weight:500}
-    .dist.is-hint svg{color:var(--muted)}
-    @media(max-width:640px){.my-loc{padding:12px 13px}.my-loc-btn{flex:1 1 auto;padding:10px 8px;font-size:13.5px}}
-    #calendar{margin-top:14px}
-    .day{display:grid;grid-template-columns:140px 1fr;gap:26px;margin:0 0 36px}.day-label{position:sticky;top:92px;align-self:start}.dow{font-size:22px;font-weight:900}.date{font-family:"DM Sans",sans-serif;color:var(--muted);font-size:14px;margin-top:2px}.day-line{height:4px;width:42px;background:var(--sun);margin:12px 0;border-radius:4px}.day-count{font-size:12px;color:var(--muted)}
-    .events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.event{display:grid;grid-template-columns:150px 1fr;height:244px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 7px 22px rgba(0,0,0,.06);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease;text-align:left;padding:0;width:100%}.event:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.event:focus-visible,.tab:focus-visible,.close:focus-visible{outline:3px solid var(--sun);outline-offset:3px}.event img{width:100%;height:100%;object-fit:cover;background:var(--green-2)} .media-wrap{position:relative;display:block;height:100%;min-width:0;overflow:hidden;border-radius:var(--radius) 0 0 var(--radius)} .media-wrap img{display:block} .img-badge{position:absolute;right:8px;bottom:8px;background:rgba(20,20,22,.84);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:4px 8px;border-radius:999px;letter-spacing:.02em;pointer-events:none} body{overflow-x:clip} .event h2,.where span,.time{overflow-wrap:break-word} .day{scroll-margin-top:88px}
-    .event-copy{padding:17px 17px 15px;min-width:0}.topline{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}.time{font-family:"DM Sans",sans-serif;font-size:13px;font-weight:800;color:var(--green)}.price{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--green-2);color:var(--green);white-space:nowrap}.event[data-type="paid"] .price{color:var(--orange);background:var(--orange-2)}
-    .event h2{font-size:17px;line-height:1.28;margin:0 0 9px;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.where{font-size:12.5px;color:var(--muted);display:flex;gap:6px}.where svg{flex:0 0 auto;margin-top:2px}.where span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}.where-link{color:var(--link);text-decoration:underline;font-weight:600}.where-link span{text-decoration:underline}.where-link:hover{text-decoration:underline}.where-link:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:4px}.dist{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;font-weight:700;color:var(--ink)}.dist svg{flex:0 0 auto;color:var(--orange)}.dist .approx{color:var(--muted);font-weight:500}.map-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;color:var(--green);font-weight:800;text-decoration:none}.map-link:hover{text-decoration:underline}.peek{font-size:12px;color:var(--muted);margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .kickoff{grid-column:1/-1}.kickoff .event{grid-template-columns:220px 1fr;height:244px}.kickoff-note{font-size:11px;font-weight:800;color:var(--orange);margin-bottom:5px}
-    .empty{display:none;padding:36px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center}.day.hidden{display:none}
-    .load-sentinel{display:flex;align-items:center;justify-content:center;gap:10px;padding:20px 0 30px;color:var(--muted);font-size:13px;font-weight:600}
-    .load-sentinel .spin{width:16px;height:16px;flex:0 0 auto;border-radius:50%;border:2px solid var(--line);border-top-color:var(--muted);animation:sdspin .7s linear infinite}
-    @keyframes sdspin{to{transform:rotate(360deg)}}
-    @media(prefers-reduced-motion:reduce){.load-sentinel .spin{animation:none}}
-    
-    dialog{width:min(820px,calc(100% - 24px));max-height:calc(100vh - 24px);padding:0;border:0;border-radius:24px;background:var(--surface);color:var(--ink);box-shadow:0 30px 90px rgba(0,0,0,.36);overflow:hidden}dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}.modal-scroll{overflow-y:auto;max-height:calc(100vh - 24px)}.modal-img{width:100%;max-height:430px;object-fit:cover;display:block;background:var(--green-2)}.modal-body{padding:24px 26px 28px;position:relative}.close{position:absolute;top:14px;right:14px;z-index:10;width:42px;height:42px;border:0;border-radius:50%;background:rgba(30,30,32,.88);color:white;font-size:25px;cursor:pointer;line-height:1}.modal-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.chip{font-size:12px;font-weight:800;border-radius:999px;padding:6px 10px;background:var(--green-2);color:var(--green)}.chip.cost{background:var(--orange-2);color:var(--orange)}dialog h2{font-size:clamp(24px,4vw,36px);line-height:1.13;margin:0 0 16px;letter-spacing:-.025em}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}.detail{padding:13px 14px;background:var(--paper);border-radius:13px}.detail b{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}.detail span{font-size:14px;font-weight:600}.desc{font-size:15px;color:var(--muted);margin:0}.source{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:24px;padding:14px 20px;border-radius:13px;background:#0b57d0;color:#fff;font-size:15px;font-weight:800;text-decoration:none;text-align:center;box-shadow:0 8px 20px rgba(11,87,208,.28);transition:background .16s ease,box-shadow .16s ease}.source:hover{background:#0842a0;text-decoration:none}.source:focus-visible{outline:3px solid var(--sun);outline-offset:3px}.art-note{font-size:11px;color:var(--muted);margin:16px 0 0}
-    .dialog-actions{display:flex;gap:10px;margin-top:24px;align-items:stretch}.dialog-actions .source{margin-top:0;flex:1 1 auto;width:auto;min-width:0}
-    .share-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;padding:14px 20px;border-radius:13px;background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 38%,var(--line));font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease}.share-btn svg{flex:0 0 auto}.share-btn:hover{background:var(--green-2)}.share-btn:focus-visible{outline:3px solid var(--sun);outline-offset:3px}.share-btn.copied{background:var(--ink);color:var(--paper);border-color:transparent}
-    .place-row{display:flex;align-items:flex-start;gap:8px}.place-row #dialog-place{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.place-link{color:var(--link);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.place-link:hover{text-decoration:underline}.place-link:focus-visible,.copy-addr:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:4px}.copy-addr{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;line-height:1.4;white-space:nowrap}.copy-addr:hover{background:var(--green-2)}.copy-addr.copied{background:var(--ink);color:var(--paper);border-color:transparent}
-    dialog.dl-fallback{position:fixed;left:0;right:0;top:0;bottom:0;margin:auto;z-index:300;max-height:calc(100dvh - 24px)}
-    .manual-copy{margin-top:14px;padding:13px 14px;background:var(--paper);border:1px solid var(--line);border-radius:13px}.manual-copy-hint{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--ink)}.manual-copy-text{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--link);font-size:14px;line-height:1.45;padding:9px 10px;resize:none;overflow-wrap:anywhere;word-break:break-all;-webkit-user-select:all;user-select:all}
-
-    .coverage{display:flex;gap:12px;align-items:flex-start;margin:18px 0 10px;padding:14px 16px;border:1px solid var(--line);background:var(--surface);border-radius:14px;color:var(--muted);font-size:13px}.coverage strong{color:var(--ink);white-space:nowrap}.coverage b{color:var(--ink)}
-    .date-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;min-height:180px;background:var(--green-2);color:var(--muted);padding:18px;text-align:center;border-radius:var(--radius) 0 0 var(--radius)}.date-art svg{opacity:.72}.date-art b{font-size:12px;line-height:1.45;max-width:110px}.events>div{display:flex;min-width:0}.events>div>.event{flex:1;min-width:0}.modal-media{position:relative}.modal-img[hidden]{display:none}.event.no-image{box-shadow:none}
-    @media(max-width:900px){.events{grid-template-columns:1fr}.intro{grid-template-columns:1fr}.week-card{width:max-content;max-width:100%}}
-    @media(max-width:640px){.coverage{display:block;font-size:12.5px;padding:12px 13px}.coverage strong{display:block;margin-bottom:5px}.shell{width:calc(100% - 20px);padding:20px 0 48px}h1{font-size:30px}.lead{font-size:15px}.intro{grid-template-columns:1fr;gap:14px}.week-card{width:100%}.week-card strong{font-size:19px}.tabs-wrap{padding:8px 0;flex-wrap:wrap}.tabs{display:none}.fee-filter{display:block}.fee-btn{min-height:44px;padding:10px 12px;font-size:13.5px}.fee-option{padding:11px 12px;font-size:14px}.tab{flex:1;padding:11px 2px;font-size:13px;min-height:44px}.tab small{margin-left:3px;min-width:20px;height:20px;padding:0 5px;font-size:10px}.time-filter{margin-left:auto}.time-btn{min-height:44px;padding:10px 12px;font-size:13.5px}.time-menu{min-width:min(252px,calc(100vw - 20px))}.time-option{padding:11px 12px;font-size:14px}.legend{flex-direction:column;gap:2px;margin:14px 0 18px}.legend span:last-child{text-align:left}.day{display:block;margin-bottom:28px;scroll-margin-top:76px}.day-label{position:sticky;top:60px;z-index:15;background:var(--paper);display:flex;align-items:baseline;gap:8px;line-height:1.25;margin:0 0 8px;padding:6px 2px}.day-label>div:first-child{display:flex;align-items:baseline;gap:8px;min-width:0}.day-label .dow,.day-label .date,.day-label .day-count{white-space:nowrap}.dow{font-size:17px}.day-line{display:none}.date{margin-top:0;font-size:13.5px}.day-count{font-size:12.5px}.day-count::before{content:"·";margin-right:8px}.events{gap:12px}.event,.kickoff .event{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:412px;border-radius:16px}.event img{height:168px}.media-wrap{height:168px;border-radius:16px 16px 0 0}.date-art{min-height:0;height:168px;border-radius:16px 16px 0 0}.event-copy{padding:13px 14px 14px}.topline{flex-wrap:wrap;gap:6px}.time{font-size:12.5px}.event h2{font-size:16px}.peek{display:-webkit-box;font-size:12.5px}.detail-grid{grid-template-columns:1fr}.modal-body{padding:20px 18px 24px}.modal-img{max-height:240px}.close{top:12px;right:12px}dialog{width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:18px}.modal-scroll{max-height:calc(100dvh - 16px)}.kickoff-note{margin-top:0}}
-    @media(max-width:380px){h1{font-size:27px}.tab{font-size:13px}.event img,.media-wrap{height:150px}.event,.kickoff .event{height:394px}.date-art{height:150px}}
-    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-    .lang-bar{display:flex;justify-content:flex-end;margin:0 0 16px}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans SC","DM Sans",sans-serif;line-height:1.5;overflow-x:clip}
+    button,a{font:inherit} button{color:inherit} a{color:inherit}.shell{width:min(1060px,calc(100% - 40px));margin:auto;padding:26px 0 64px}
+    /* —— 顶部：大标题 + 右侧控件（搜索图标、语言、覆盖范围卡） —— */
+    .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+    h1{font-size:clamp(28px,3.6vw,36px);line-height:1.08;letter-spacing:-.03em;margin:4px 0 0;font-weight:800;max-width:540px}
+    .top-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+    .top-btns{display:flex;gap:8px;align-items:flex-start}
+    .icon-btn{width:42px;height:42px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface);border-radius:12px;color:var(--ink);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+    .icon-btn:hover{background:var(--surface-2)}
+    .icon-btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .week-card{background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:11px 15px;border-radius:14px;min-width:216px}
+    .week-card .label{font-size:11px;font-weight:700;color:var(--faint);letter-spacing:.07em}
+    .week-card strong{display:block;font-size:15.5px;line-height:1.25;margin:3px 0 2px;font-weight:800}
+    .week-card span{font-size:12px;color:var(--muted)}
+    /* —— 语言下拉 —— */
     .lang-filter{position:relative}
-    .lang-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;line-height:1.2;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+    .lang-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;min-height:42px;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;line-height:1.2;box-shadow:0 2px 10px rgba(0,0,0,.25)}
     .lang-btn .chev{transition:transform .16s ease;opacity:.72;flex:0 0 auto}
     .lang-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
     .lang-btn:focus-visible,.lang-option:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
     .lang-menu{position:absolute;inset-inline-end:0;top:calc(100% + 8px);min-width:200px;max-width:calc(100vw - 20px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:40}
     .lang-menu[hidden]{display:none}
     .lang-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:transparent;border-radius:9px;padding:10px 12px;cursor:pointer;font-weight:600;text-align:start;white-space:nowrap;color:var(--ink)}
-    .lang-option:hover{background:var(--green-2)}
+    .lang-option:hover{background:var(--surface-2)}
     .lang-option.active{background:var(--ink);color:var(--paper)}
     .lang-option.active:hover{background:var(--ink)}
-    @media(max-width:640px){.lang-bar{margin-bottom:12px}.lang-option{padding:11px 12px;font-size:14px}}
-    .search-bar{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding-inline-start:16px;padding-inline-end:8px;min-height:54px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-    .search-bar:focus-within{border-color:var(--ink)}
+    /* —— 搜索栏 —— */
+    .search-bar{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding-inline-start:16px;padding-inline-end:8px;min-height:52px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px}
+    .search-bar:focus-within{border-color:#4c4c54}
     .search-bar>svg{flex:0 0 auto;color:var(--muted)}
-    .search-input{flex:1 1 auto;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:14px 0;outline:none;-webkit-appearance:none;appearance:none}
-    .search-input::placeholder{color:var(--muted);font-weight:500}
-    .search-clear{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:0;border-radius:50%;background:var(--green-2);color:var(--ink);cursor:pointer}
+    .search-input{flex:1 1 auto;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:13px 0;outline:none;-webkit-appearance:none;appearance:none}
+    .search-input::placeholder{color:var(--faint);font-weight:500}
+    .search-clear{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);cursor:pointer}
     .search-clear[hidden]{display:none}
     .search-clear:hover{background:var(--line)}
     .search-clear:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-    @media(max-width:640px){.search-bar{margin-bottom:12px}}
+    /* —— 费用 tab / 时间筛选 —— */
+    .tabs-wrap{position:sticky;top:0;z-index:20;padding:10px 0;background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .tabs{display:flex;gap:7px;padding:0;width:max-content;max-width:100%}
+    .tab{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 17px;cursor:pointer;font-weight:700;white-space:nowrap}.tab small{display:inline-flex;align-items:center;justify-content:center;margin-left:6px;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:var(--surface-2);color:var(--muted);font-size:11px}
+    .fi{flex:0 0 auto}
+    .fee-opt-txt,.fee-btn-ico{display:inline-flex;align-items:center}
+    .fee-opt-txt{gap:7px}
+    .fee-btn-ico{gap:0}
+    .tab.active[data-filter="all"]{background:var(--ink);color:var(--paper);border-color:transparent}.tab.active[data-filter="free"]{background:var(--green);color:#fff;border-color:transparent}.tab.active[data-filter="paid"]{background:var(--orange-deep);color:#fff;border-color:transparent}.tab.active small{background:rgba(255,255,255,.22);color:inherit}
+    .tab:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .time-filter{position:relative;flex:0 0 auto;margin-left:auto}
+    .time-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700;white-space:nowrap;line-height:1.2}
+    .time-btn svg{flex:0 0 auto}
+    .time-btn .chev{transition:transform .16s ease;opacity:.72}
+    .time-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+    .time-btn:focus-visible,.time-option:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .time-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:252px;max-width:calc(100vw - 20px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:40}
+    .time-menu[hidden]{display:none}
+    .time-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:transparent;border-radius:9px;padding:10px 12px;cursor:pointer;font-weight:600;text-align:left;white-space:nowrap;color:var(--ink)}
+    .time-option:hover{background:var(--surface-2)}
+    .time-option.active{background:var(--ink);color:var(--paper)}
+    .time-option.active:hover{background:var(--ink)}
+    .holiday-tag{font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--hl-bg);color:var(--hl-text);border:1px solid var(--hl-border);white-space:nowrap}
+    .time-option.active .holiday-tag{background:var(--hl-bg);color:var(--hl-text);border-color:var(--hl-border)}
+    .time-option.is-holiday:not(.active),.time-option.is-thisweek:not(.active){background:var(--hl-soft)}
+    .fee-filter{display:none;position:relative;flex:0 0 auto}
+    .fee-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700;white-space:nowrap;line-height:1.2}
+    .fee-btn small{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:rgba(255,255,255,.22);font-size:11px}
+    .fee-btn[data-f="all"]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+    .fee-btn[data-f="all"] small{background:var(--surface-2);color:var(--muted)}
+    .fee-btn[data-f="free"]{background:var(--green);color:#fff;border-color:transparent}
+    .fee-btn[data-f="paid"]{background:var(--orange-deep);color:#fff;border-color:transparent}
+    .fee-btn .chev{transition:transform .16s ease;opacity:.72;flex:0 0 auto}
+    .fee-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+    .fee-btn:focus-visible,.fee-option:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .fee-menu{position:absolute;left:0;top:calc(100% + 8px);min-width:212px;max-width:calc(100vw - 20px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:40}
+    .fee-menu[hidden]{display:none}
+    .fee-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:transparent;border-radius:9px;padding:10px 12px;cursor:pointer;font-weight:600;text-align:left;white-space:nowrap;color:var(--ink)}
+    .fee-option:hover{background:var(--surface-2)}
+    .fee-option.active{background:var(--ink);color:var(--paper)}
+    .fee-option.active:hover{background:var(--ink)}
+    .fee-option small{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:var(--surface-2);color:var(--muted);font-size:11px}
+    .fee-option.active small{background:rgba(255,255,255,.22);color:inherit}
+    /* —— 我的位置 —— */
+    .my-loc{margin:12px 0 4px;padding:14px 16px;border:1px solid var(--line);background:var(--surface);border-radius:14px}
+    .my-loc-title{font-weight:800;font-size:14px;display:flex;align-items:center;gap:7px;margin-bottom:10px}
+    .my-loc-title svg{flex:0 0 auto;color:var(--orange)}
+    .my-loc-row{display:flex;gap:8px;flex-wrap:wrap}
+    .my-loc-btn{flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700;font-size:14px;line-height:1.35;white-space:nowrap}
+    .my-loc-btn.primary{background:var(--ink);color:var(--paper);border-color:transparent}
+    .my-loc-btn:hover{filter:brightness(1.12)}
+    .my-loc-btn:disabled{opacity:.55;cursor:wait}
+    .my-loc-btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .my-loc-note{margin:9px 0 0;font-size:12px;color:var(--muted)}
+    .my-loc-status{margin:7px 0 0;font-size:12.5px;font-weight:600;color:var(--green-bright)}
+    .my-loc-status:empty{display:none}
+    .my-loc-status.err{color:var(--orange)}
+    /* —— 时间轴 + 日期段 —— */
+    #calendar{margin-top:10px}
+    .day{position:relative;padding-inline-start:30px;margin:0 0 34px;scroll-margin-top:84px}
+    .day::before{content:"";position:absolute;inset-inline-start:10px;top:38px;bottom:-40px;border-inline-start:2px dashed #343439}
+    .day-label{position:sticky;top:64px;z-index:6;background:var(--paper);display:flex;align-items:baseline;gap:9px;padding:8px 0 10px;margin:0}
+    .day-dot{position:absolute;inset-inline-start:-24px;top:16px;width:9px;height:9px;border-radius:50%;background:#8e8e94}
+    .day-head{display:flex;align-items:baseline;gap:9px;min-width:0;flex-wrap:wrap}
+    .d-main{font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+    .d-sub{font-size:17px;font-weight:600;color:var(--faint);white-space:nowrap}
+    .day-count{margin-inline-start:auto;font-size:12px;color:var(--faint);white-space:nowrap}
+    /* —— 紧凑活动卡 —— */
+    .events{display:flex;flex-direction:column;gap:12px}
+    .event{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;cursor:pointer;text-align:left;width:100%;transition:background .16s ease,border-color .16s ease}
+    .event:hover{background:#242427;border-color:#3a3a40}
+    .event:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .event-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+    .card-time{font-size:12.5px;font-weight:600;color:var(--faint);letter-spacing:.01em;margin-bottom:5px;overflow-wrap:break-word}
+    .event h2{font-size:16.5px;font-weight:700;line-height:1.3;letter-spacing:-.01em;margin:0 0 7px;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .venue-row,.where{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);margin-top:3px;min-width:0}
+    .venue-row svg,.where svg{flex:0 0 auto;color:var(--faint)}
+    .venue-row span,.where span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .where-link{color:var(--link);text-decoration:underline;text-underline-offset:2px;font-weight:600}
+    .where-link span{text-decoration:underline}
+    .where-link:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:4px}
+    .card-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:11px}
+    .price{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--pill-bg);color:var(--pill-tx);line-height:1.35}
+    .dist{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink)}
+    .dist svg{flex:0 0 auto;color:var(--orange)}
+    .dist.is-hint{color:var(--faint);font-weight:500}
+    .dist.is-hint svg{color:var(--faint)}
+    .media-wrap{position:relative;flex:0 0 auto;width:112px;height:112px;align-self:flex-start;border-radius:12px;overflow:hidden;background:var(--surface-2)}
+    .media-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+    .img-badge{position:absolute;right:6px;bottom:6px;background:rgba(16,16,18,.85);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;letter-spacing:.02em;pointer-events:none;z-index:2}
+    .date-art{flex:0 0 auto;width:112px;height:112px;align-self:flex-start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:var(--surface-2);color:var(--faint);padding:10px;text-align:center;border-radius:12px}
+    .date-art svg{opacity:.75}
+    .date-art b{font-size:11px;line-height:1.4}
+    .empty{display:none;padding:36px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center}
+    .load-sentinel{display:flex;align-items:center;justify-content:center;gap:10px;padding:20px 0 30px;color:var(--muted);font-size:13px;font-weight:600}
+    .load-sentinel .spin{width:16px;height:16px;flex:0 0 auto;border-radius:50%;border:2px solid var(--line);border-top-color:var(--muted);animation:sdspin .7s linear infinite}
+    @keyframes sdspin{to{transform:rotate(360deg)}}
+    /* —— 详情：从右侧滑出的覆盖面板 —— */
+    dialog{position:fixed;top:0;right:0;bottom:0;left:auto;margin:0;width:min(470px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;padding:0;border:0;border-left:1px solid var(--line);border-radius:0;background:var(--surface);color:var(--ink);box-shadow:-28px 0 70px rgba(0,0,0,.55);overflow:hidden}
+    dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
+    dialog[open]{animation:sheet-in .32s cubic-bezier(.32,.72,.24,1)}
+    @keyframes sheet-in{from{transform:translateX(72px);opacity:0}to{transform:translateX(0);opacity:1}}
+    .modal-scroll{overflow-y:auto;height:100%;max-height:100%}
+    .modal-media{position:relative}
+    .modal-img{width:100%;height:280px;object-fit:cover;display:block;background:var(--surface-2)}
+    .modal-img[hidden]{display:none}
+    .modal-body{padding:22px 22px 30px;position:relative}
+    .close{position:absolute;top:14px;right:14px;z-index:10;width:42px;height:42px;border:0;border-radius:50%;background:rgba(16,16,18,.85);color:#fff;font-size:25px;cursor:pointer;line-height:1}
+    .close:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+    .modal-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .chip{font-size:12px;font-weight:800;border-radius:999px;padding:6px 10px;background:var(--surface-2);color:var(--ink)}
+    .chip.cost{background:var(--orange-2);color:var(--orange)}
+    dialog h2{font-size:clamp(23px,4vw,30px);line-height:1.15;margin:0 0 14px;letter-spacing:-.02em}
+    .detail-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:18px 0}
+    .detail{padding:13px 14px;background:var(--paper);border-radius:12px}
+    .detail b{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+    .detail span{font-size:14px;font-weight:600}
+    .desc{font-size:15px;color:var(--muted);margin:0}
+    .source{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:24px;padding:14px 20px;border-radius:13px;background:#0b57d0;color:#fff;font-size:15px;font-weight:800;text-decoration:none;text-align:center;box-shadow:0 8px 20px rgba(11,87,208,.28);transition:background .16s ease}
+    .source:hover{background:#0842a0;text-decoration:none}
+    .source:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+    .art-note{font-size:11px;color:var(--muted);margin:16px 0 0}
+    .dialog-actions{display:flex;gap:10px;margin-top:24px;align-items:stretch}
+    .dialog-actions .source{margin-top:0;flex:1 1 auto;width:auto;min-width:0}
+    .share-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;padding:14px 20px;border-radius:13px;background:transparent;color:var(--ink);border:1.5px solid #45454c;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease}
+    .share-btn svg{flex:0 0 auto}
+    .share-btn:hover{background:var(--surface-2)}
+    .share-btn:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+    .share-btn.copied{background:var(--ink);color:var(--paper);border-color:transparent}
+    .place-row{display:flex;align-items:flex-start;gap:8px}.place-row #dialog-place{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.place-link{color:var(--link);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.place-link:hover{text-decoration:underline}.place-link:focus-visible,.copy-addr:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:4px}.copy-addr{flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;line-height:1.4;white-space:nowrap}.copy-addr:hover{background:var(--line)}.copy-addr.copied{background:var(--ink);color:var(--paper);border-color:transparent}
+    dialog.dl-fallback{position:fixed;top:0;right:0;bottom:0;left:auto;margin:0;z-index:300;height:100dvh;max-height:100dvh}
+    .manual-copy{margin-top:14px;padding:13px 14px;background:var(--paper);border:1px solid var(--line);border-radius:13px}.manual-copy-hint{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--ink)}.manual-copy-text{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--link);font-size:14px;line-height:1.45;padding:9px 10px;resize:none;overflow-wrap:anywhere;word-break:break-all;-webkit-user-select:all;user-select:all}
+    /* —— 小屏 —— */
+    @media(max-width:900px){.week-card{min-width:0}}
+    @media(max-width:640px){
+      .shell{width:calc(100% - 20px);padding:18px 0 48px}
+      h1{font-size:27px}
+      .topbar{gap:12px;margin-bottom:14px}
+      .top-side{align-items:stretch;width:100%}
+      .top-btns{justify-content:flex-end}
+      .week-card{width:100%}
+      .week-card strong{font-size:14.5px}
+      .my-loc{padding:12px 13px}.my-loc-btn{flex:1 1 auto;padding:10px 8px;font-size:13.5px}
+      .tabs-wrap{padding:8px 0;flex-wrap:wrap}
+      .tabs{display:none}
+      .fee-filter{display:block}
+      .fee-btn{min-height:44px;padding:10px 12px;font-size:13.5px}
+      .fee-option{padding:11px 12px;font-size:14px}
+      .time-filter{margin-left:auto}
+      .time-btn{min-height:44px;padding:10px 12px;font-size:13.5px}
+      .time-menu{min-width:min(252px,calc(100vw - 20px))}
+      .time-option{padding:11px 12px;font-size:14px}
+      .lang-option{padding:11px 12px;font-size:14px}
+      .day{margin-bottom:28px;scroll-margin-top:76px}
+      .day-label{top:60px}
+      .d-main{font-size:17.5px}
+      .d-sub{font-size:15.5px}
+      .event{gap:11px;padding:12px;border-radius:16px}
+      .event h2{font-size:15.5px}
+      .card-time{font-size:12px}
+      .venue-row,.where{font-size:12.5px}
+      .media-wrap,.date-art{width:92px;height:92px;border-radius:10px}
+      .modal-img{height:230px}
+      .modal-body{padding:20px 18px 26px}
+      .close{top:12px;right:12px}
+    }
+    @media(max-width:380px){h1{font-size:25px}.media-wrap,.date-art{width:84px;height:84px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}dialog[open]{animation:none}.load-sentinel .spin{animation:none}}
+    /* —— RTL（阿拉伯语） —— */
     [dir="rtl"] .event,[dir="rtl"] .time-option,[dir="rtl"] .fee-option,[dir="rtl"] .detail,[dir="rtl"] .desc{text-align:right}
     [dir="rtl"] .fee-menu{left:auto;right:0}
     [dir="rtl"] .time-menu{right:auto;left:0}
     [dir="rtl"] .time-filter{margin-left:0;margin-right:auto}
+    [dir="rtl"] dialog{right:auto;left:0;border-left:0;border-right:1px solid var(--line);box-shadow:28px 0 70px rgba(0,0,0,.55)}
+    [dir="rtl"] dialog[open]{animation-name:sheet-in-rtl}
+    @keyframes sheet-in-rtl{from{transform:translateX(-72px);opacity:0}to{transform:translateX(0);opacity:1}}
+    [dir="rtl"] dialog.dl-fallback{right:auto;left:0}
     [dir="rtl"] .close{right:auto;left:14px}
-    [dir="rtl"] .img-badge{right:auto;left:8px}
-    [dir="rtl"] .media-wrap{border-radius:0 var(--radius) var(--radius) 0}
-    [dir="rtl"] .date-art{border-radius:0 var(--radius) var(--radius) 0}
-    @media(max-width:640px){[dir="rtl"] .media-wrap,[dir="rtl"] .date-art{border-radius:16px 16px 0 0}[dir="rtl"] .close{left:12px}}
+    [dir="rtl"] .img-badge{right:auto;left:6px}
+    [dir="rtl"] .modal-media .img-badge{left:10px}
+    @media(max-width:640px){[dir="rtl"] .close{left:12px}}
   </style>
 </head>
 <body>
   <main class="shell">
-    <div class="lang-bar"><div class="lang-filter" id="lang-filter">
+    <header class="topbar">
+      <h1 id="page-title">San Diego 亲子活动日历</h1>
+      <div class="top-side">
+        <div class="top-btns">
+          <button class="icon-btn" id="search-jump" type="button" aria-label="搜索活动"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg></button>
+          <div class="lang-filter" id="lang-filter">
       <button class="lang-btn" id="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3Z"/></svg><span id="lang-btn-label">中文</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="lang-menu" id="lang-menu" role="listbox" aria-label="Language" hidden>
         <button class="lang-option" type="button" role="option" data-lang="zh" lang="zh-CN">中文</button>
@@ -252,11 +351,11 @@
         <button class="lang-option" type="button" role="option" data-lang="ko" lang="ko">한국어</button>
         <button class="lang-option" type="button" role="option" data-lang="ja" lang="ja">日本語</button>
       </div>
-    </div></div>
-    <section class="intro" aria-labelledby="page-title">
-      <div><h1 id="page-title">San Diego 亲子活动日历</h1></div>
-      <div class="week-card"><div class="label" id="wc-label">当前收录范围</div><strong id="wc-range">2026 年 12 月 3 日— 12 月 26 日</strong><span id="wc-next">下次更新：12 月 5 日 00:05</span></div>
-    </section>
+    </div>
+        </div>
+        <div class="week-card"><div class="label" id="wc-label">当前收录范围</div><strong id="wc-range">2026 年 12 月 3 日— 12 月 26 日</strong><span id="wc-next">下次更新：12 月 5 日 00:05</span></div>
+      </div>
+    </header>
 
     <div class="search-bar" role="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg><input class="search-input" id="search-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="搜索活动、地点…" aria-label="搜索活动"><button class="search-clear" id="search-clear" type="button" aria-label="清除搜索" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 
@@ -328,14 +427,14 @@
       return 'en'}
     let LANG=detectLang();
     const UI={
-      zh:{searchPh:'搜索活动、地点…',searchAria:'搜索活动',clearSearch:'清除搜索',noResults:'没有找到相关活动，换个关键词试试。',docTitle:'San Diego 亲子活动',h1:'San Diego 亲子活动日历',wcLabel:'当前收录范围',wcRange:'2026 年 12 月 4 日—12 月 26 日',wcNext:'下次更新：12 月 5 日 00:05',all:'全部活动',free:'免费',paid:'收费/待确认',feeAria:'按费用筛选',timeAria:'按时间段筛选',myLoc:'我的位置',useGps:'使用当前位置',clear:'清除',locNote:'位置只存在你自己的浏览器里，不会上传；GPS 定位也不会把地址发给任何人。',savedLoc:'已保存你的位置，卡片显示的是直线距离。',noGeo:'这个浏览器不支持定位，暂时无法显示距离。',locating:'定位中…',gpsOk:'已使用当前位置，卡片上的直线距离已更新。',gpsFail:'没能获取当前位置（可能未授权定位，或定位超时），请允许定位后重试。',cleared:'已清除保存的位置。',empty:'这个筛选组合下暂时没有活动，换个时段或费用类别看看。',loadingMore:'正在加载更多活动…',badge:'非原图',noImg:'暂无图片',noImgAria:'暂无图片：来源未提供可用活动图片',noImgNote:'来源页面未提供可用活动图片。',mapTitle:'在 Google 地图打开这个地点',placeLabel:'地点（点开 Google 地图）',costLabel:'费用说明',distLabel:'直线距离',copy:'复制',copied:'已复制',copyFail:'复制失败',manualHint:'自动复制被浏览器拦住了，完整内容已显示在下面，长按选中即可复制：',share:'分享',source:'查看活动来源',sourceTba:'来源待确认',close:'关闭',copyAddr:'复制地址',shareAria:'分享这个活动',distHint:'使用定位后显示距离',allDates:'所有时段',thisWeek:'本周',tgWeek:'感恩节周',distFmt:'直线距离约 {mi} mi',viewDetails:'查看 {t} 详情',langAria:'选择语言',thanksgiving:'感恩节',listSep:'、',fromPre:'',fromSuf:'起'},
-      en:{searchPh:'Search events, places…',searchAria:'Search events',clearSearch:'Clear search',noResults:'No events found — try a different keyword.',docTitle:'San Diego Family Events',h1:'San Diego Family Events Calendar',wcLabel:'Coverage',wcRange:'Dec 4 – Dec 26, 2026',wcNext:'Next update: Dec 5, 00:05',all:'All events',free:'Free',paid:'Paid / TBA',feeAria:'Filter by price',timeAria:'Filter by date',myLoc:'My location',useGps:'Use my location',clear:'Clear',locNote:'Your location is stored only in your own browser and is never uploaded; GPS positioning never sends your address to anyone.',savedLoc:'Your location is saved; cards show straight-line distance.',noGeo:'This browser doesn’t support location, so distance can’t be shown.',locating:'Locating…',gpsOk:'Using your current location; straight-line distances on the cards are updated.',gpsFail:'Couldn’t get your current location (permission denied or timed out). Allow location access and try again.',cleared:'Saved location cleared.',empty:'No events match this combination — try a different date range or price category.',loadingMore:'Loading more events…',badge:'Related image',noImg:'No photo',noImgAria:'No photo: the source provided no usable event image',noImgNote:'The source page provided no usable event photo.',mapTitle:'Open this place in Google Maps',placeLabel:'Location (opens Google Maps)',costLabel:'Price details',distLabel:'Straight-line distance',copy:'Copy',copied:'Copied',copyFail:'Copy failed',manualHint:'Automatic copy was blocked by the browser. The full text is shown below — long-press to select and copy it:',share:'Share',source:'View event source',sourceTba:'Source TBA',close:'Close',copyAddr:'Copy address',shareAria:'Share this event',distHint:'Use location to see distance',allDates:'All dates',thisWeek:'This week',tgWeek:'Thanksgiving week',distFmt:'Straight-line ≈ {mi} mi',viewDetails:'View details: {t}',langAria:'Choose language',thanksgiving:'Thanksgiving',listSep:', ',fromPre:'From ',fromSuf:''},
-      es:{searchPh:'Buscar eventos, lugares…',searchAria:'Buscar eventos',clearSearch:'Borrar búsqueda',noResults:'No se encontraron eventos: prueba con otra palabra clave.',docTitle:'Eventos familiares en San Diego',h1:'Calendario de eventos familiares en San Diego',wcLabel:'Cobertura actual',wcRange:'4 dic – 26 dic 2026',wcNext:'Próxima actualización: 5 dic, 00:05',all:'Todos los eventos',free:'Gratis',paid:'De pago / por confirmar',feeAria:'Filtrar por precio',timeAria:'Filtrar por fecha',myLoc:'Mi ubicación',useGps:'Usar mi ubicación',clear:'Borrar',locNote:'Tu ubicación se guarda solo en tu propio navegador y nunca se sube; el GPS nunca envía tu dirección a nadie.',savedLoc:'Tu ubicación está guardada; las tarjetas muestran la distancia en línea recta.',noGeo:'Este navegador no admite ubicación, por lo que no se puede mostrar la distancia.',locating:'Buscando ubicación…',gpsOk:'Usando tu ubicación actual; las distancias en línea recta de las tarjetas están actualizadas.',gpsFail:'No se pudo obtener tu ubicación actual (permiso denegado o tiempo agotado). Permite el acceso a la ubicación e inténtalo de nuevo.',cleared:'Ubicación guardada borrada.',empty:'Ningún evento coincide con esta combinación: prueba con otro rango de fechas o categoría de precio.',loadingMore:'Cargando más eventos…',badge:'Imagen relacionada',noImg:'Sin foto',noImgAria:'Sin foto: la fuente no proporcionó una imagen utilizable del evento',noImgNote:'La página de origen no proporcionó una foto utilizable del evento.',mapTitle:'Abrir este lugar en Google Maps',placeLabel:'Lugar (abre Google Maps)',costLabel:'Detalles del precio',distLabel:'Distancia en línea recta',copy:'Copiar',copied:'Copiado',copyFail:'Error al copiar',manualHint:'El navegador bloqueó la copia automática. El texto completo aparece abajo: mantén presionado para seleccionarlo y copiarlo:',share:'Compartir',source:'Ver la fuente del evento',sourceTba:'Fuente por confirmar',close:'Cerrar',copyAddr:'Copiar dirección',shareAria:'Compartir este evento',distHint:'Usa la ubicación para ver la distancia',allDates:'Todas las fechas',thisWeek:'Esta semana',tgWeek:'Semana de Acción de Gracias',distFmt:'Distancia en línea recta ≈ {mi} mi',viewDetails:'Ver detalles: {t}',langAria:'Elegir idioma',thanksgiving:'Acción de Gracias',listSep:', ',fromPre:'Desde el ',fromSuf:''},
-      tl:{searchPh:'Maghanap ng event, lugar…',searchAria:'Maghanap ng mga event',clearSearch:'I-clear ang paghahanap',noResults:'Walang nahanap na event — subukan ang ibang keyword.',docTitle:'Mga Family Event sa San Diego',h1:'Kalendaryo ng Mga Family Event sa San Diego',wcLabel:'Saklaw ngayon',wcRange:'Dis 4 – Dis 26, 2026',wcNext:'Susunod na update: Dis 5, 00:05',all:'Lahat ng event',free:'Libre',paid:'May bayad / TBA',feeAria:'I-filter ayon sa presyo',timeAria:'I-filter ayon sa petsa',myLoc:'Aking lokasyon',useGps:'Gamitin ang aking lokasyon',clear:'I-clear',locNote:'Ang lokasyon mo ay naka-save lang sa sarili mong browser at hindi kailanman ina-upload; hindi ipinapadala ng GPS ang address mo kaninuman.',savedLoc:'Naka-save na ang lokasyon mo; tuwid na distansya ang ipinapakita sa mga card.',noGeo:'Hindi sumusuporta ng lokasyon ang browser na ito, kaya hindi maipapakita ang distansya.',locating:'Hinahanap ang lokasyon…',gpsOk:'Ginagamit ang kasalukuyan mong lokasyon; na-update na ang mga tuwid na distansya sa mga card.',gpsFail:'Hindi makuha ang kasalukuyan mong lokasyon (tinanggihan ang pahintulot o nag-time out). Payagan ang access sa lokasyon at subukang muli.',cleared:'Na-clear na ang naka-save na lokasyon.',empty:'Walang event na tumutugma sa kombinasyong ito — subukan ang ibang saklaw ng petsa o kategorya ng presyo.',loadingMore:'Naglo-load ng higit pang event…',badge:'Kaugnay na larawan',noImg:'Walang larawan',noImgAria:'Walang larawan: walang magagamit na larawan ng event ang ibinigay ng source',noImgNote:'Walang magagamit na larawan ng event ang ibinigay ng source page.',mapTitle:'Buksan ang lugar na ito sa Google Maps',placeLabel:'Lugar (bubuksan ang Google Maps)',costLabel:'Mga detalye ng presyo',distLabel:'Tuwid na distansya',copy:'Kopyahin',copied:'Nakopya na',copyFail:'Hindi nakopya',manualHint:'Hinarang ng browser ang awtomatikong pagkopya. Buong nakalagay ang teksto sa ibaba — pindutin nang matagal para piliin at kopyahin ito:',share:'Ibahagi',source:'Tingnan ang source ng event',sourceTba:'Kinukumpirma pa ang source',close:'Isara',copyAddr:'Kopyahin ang address',shareAria:'Ibahagi ang event na ito',distHint:'Gamitin ang lokasyon para makita ang distansya',allDates:'Lahat ng petsa',thisWeek:'Ngayong linggo',tgWeek:'Linggo ng Thanksgiving',distFmt:'Tuwid na distansya ≈ {mi} mi',viewDetails:'Tingnan ang mga detalye: {t}',langAria:'Pumili ng wika',thanksgiving:'Thanksgiving',listSep:', ',fromPre:'Mula ',fromSuf:''},
-      vi:{searchPh:'Tìm sự kiện, địa điểm…',searchAria:'Tìm sự kiện',clearSearch:'Xóa tìm kiếm',noResults:'Không tìm thấy sự kiện nào — hãy thử từ khóa khác.',docTitle:'Sự kiện gia đình ở San Diego',h1:'Lịch sự kiện gia đình ở San Diego',wcLabel:'Phạm vi hiện tại',wcRange:'4 tháng 12 – 26 tháng 12, 2026',wcNext:'Cập nhật tiếp theo: 5 tháng 12, 00:05',all:'Tất cả sự kiện',free:'Miễn phí',paid:'Có phí / chờ xác nhận',feeAria:'Lọc theo giá',timeAria:'Lọc theo ngày',myLoc:'Vị trí của tôi',useGps:'Dùng vị trí của tôi',clear:'Xóa',locNote:'Vị trí của bạn chỉ được lưu trong trình duyệt của chính bạn và không bao giờ được tải lên; GPS không bao giờ gửi địa chỉ của bạn cho bất kỳ ai.',savedLoc:'Đã lưu vị trí của bạn; các thẻ hiển thị khoảng cách đường thẳng.',noGeo:'Trình duyệt này không hỗ trợ định vị nên không thể hiển thị khoảng cách.',locating:'Đang định vị…',gpsOk:'Đang dùng vị trí hiện tại của bạn; khoảng cách đường thẳng trên các thẻ đã được cập nhật.',gpsFail:'Không lấy được vị trí hiện tại của bạn (quyền bị từ chối hoặc quá thời gian chờ). Hãy cho phép truy cập vị trí và thử lại.',cleared:'Đã xóa vị trí đã lưu.',empty:'Không có sự kiện nào khớp với lựa chọn này — hãy thử khoảng ngày hoặc loại giá khác.',loadingMore:'Đang tải thêm sự kiện…',badge:'Hình ảnh liên quan',noImg:'Chưa có ảnh',noImgAria:'Chưa có ảnh: nguồn không cung cấp hình ảnh sự kiện khả dụng',noImgNote:'Trang nguồn không cung cấp ảnh sự kiện khả dụng.',mapTitle:'Mở địa điểm này trong Google Maps',placeLabel:'Địa điểm (mở Google Maps)',costLabel:'Chi tiết chi phí',distLabel:'Khoảng cách đường thẳng',copy:'Sao chép',copied:'Đã sao chép',copyFail:'Sao chép thất bại',manualHint:'Trình duyệt đã chặn sao chép tự động. Toàn bộ nội dung hiển thị bên dưới — nhấn giữ để chọn và sao chép:',share:'Chia sẻ',source:'Xem nguồn sự kiện',sourceTba:'Nguồn chờ xác nhận',close:'Đóng',copyAddr:'Sao chép địa chỉ',shareAria:'Chia sẻ sự kiện này',distHint:'Dùng vị trí để xem khoảng cách',allDates:'Tất cả các ngày',thisWeek:'Tuần này',tgWeek:'Tuần Lễ Tạ Ơn',distFmt:'Khoảng cách đường thẳng ≈ {mi} mi',viewDetails:'Xem chi tiết: {t}',langAria:'Chọn ngôn ngữ',thanksgiving:'Lễ Tạ Ơn',listSep:', ',fromPre:'Từ ',fromSuf:''},
-      ar:{searchPh:'ابحث عن فعالية أو مكان…',searchAria:'بحث في الفعاليات',clearSearch:'مسح البحث',noResults:'لم يتم العثور على فعاليات مطابقة — جرّب كلمة أخرى.',docTitle:'فعاليات عائلية في سان دييغو',h1:'تقويم الفعاليات العائلية في سان دييغو',wcLabel:'النطاق الحالي',wcRange:'4 ديسمبر – 26 ديسمبر 2026',wcNext:'التحديث التالي: 5 ديسمبر، 00:05',all:'كل الفعاليات',free:'مجاني',paid:'مدفوع / قيد التأكيد',feeAria:'تصفية حسب السعر',timeAria:'تصفية حسب التاريخ',myLoc:'موقعي',useGps:'استخدام موقعي',clear:'مسح',locNote:'يُحفظ موقعك في متصفحك فقط ولا يُرفع أبدًا؛ ولا يرسل نظام GPS عنوانك إلى أي شخص.',savedLoc:'تم حفظ موقعك؛ تعرض البطاقات المسافة بخط مستقيم.',noGeo:'هذا المتصفح لا يدعم تحديد الموقع، لذا لا يمكن عرض المسافة.',locating:'جارٍ تحديد الموقع…',gpsOk:'يتم استخدام موقعك الحالي؛ تم تحديث المسافات بخط مستقيم على البطاقات.',gpsFail:'تعذّر الحصول على موقعك الحالي (تم رفض الإذن أو انتهت المهلة). اسمح بالوصول إلى الموقع وحاول مرة أخرى.',cleared:'تم مسح الموقع المحفوظ.',empty:'لا توجد فعاليات تطابق هذا الاختيار — جرّب نطاق تواريخ أو فئة سعر مختلفة.',loadingMore:'جارٍ تحميل المزيد من الفعاليات…',badge:'صورة ذات صلة',noImg:'لا توجد صورة',noImgAria:'لا توجد صورة: لم يوفّر المصدر صورة فعالية صالحة للاستخدام',noImgNote:'لم توفّر صفحة المصدر صورة فعالية صالحة للاستخدام.',mapTitle:'فتح هذا المكان في خرائط Google',placeLabel:'المكان (يفتح خرائط Google)',costLabel:'تفاصيل السعر',distLabel:'المسافة بخط مستقيم',copy:'نسخ',copied:'تم النسخ',copyFail:'فشل النسخ',manualHint:'منع المتصفح النسخ التلقائي. يظهر النص كاملًا أدناه — اضغط مطولًا لتحديده ونسخه:',share:'مشاركة',source:'عرض مصدر الفعالية',sourceTba:'المصدر قيد التأكيد',close:'إغلاق',copyAddr:'نسخ العنوان',shareAria:'مشاركة هذه الفعالية',distHint:'استخدم الموقع لعرض المسافة',allDates:'كل التواريخ',thisWeek:'هذا الأسبوع',tgWeek:'أسبوع عيد الشكر',distFmt:'المسافة بخط مستقيم ≈ {mi} ميل',viewDetails:'عرض التفاصيل: {t}',langAria:'اختيار اللغة',thanksgiving:'عيد الشكر',listSep:'، ',fromPre:'ابتداءً من ',fromSuf:''},
-      ko:{searchPh:'행사, 장소 검색…',searchAria:'행사 검색',clearSearch:'검색 지우기',noResults:'관련 행사를 찾지 못했습니다. 다른 검색어를 입력해 보세요.',docTitle:'샌디에이고 가족 행사',h1:'샌디에이고 가족 행사 캘린더',wcLabel:'현재 수록 범위',wcRange:'2026년 12월 4일 – 12월 26일',wcNext:'다음 업데이트: 12월 5일 00:05',all:'전체 행사',free:'무료',paid:'유료/미정',feeAria:'가격으로 필터',timeAria:'날짜로 필터',myLoc:'내 위치',useGps:'현재 위치 사용',clear:'지우기',locNote:'위치는 본인의 브라우저에만 저장되며 업로드되지 않습니다. GPS 위치 확인도 주소를 누구에게도 보내지 않습니다.',savedLoc:'위치가 저장되었습니다. 카드에는 직선 거리가 표시됩니다.',noGeo:'이 브라우저는 위치 확인을 지원하지 않아 거리를 표시할 수 없습니다.',locating:'위치 확인 중…',gpsOk:'현재 위치를 사용 중입니다. 카드의 직선 거리가 업데이트되었습니다.',gpsFail:'현재 위치를 가져오지 못했습니다(위치 권한이 거부되었거나 시간이 초과됨). 위치 접근을 허용한 뒤 다시 시도해 주세요.',cleared:'저장된 위치가 지워졌습니다.',empty:'이 조건에 맞는 행사가 없습니다. 다른 기간이나 가격 분류를 선택해 보세요.',loadingMore:'행사를 더 불러오는 중…',badge:'관련 이미지',noImg:'사진 없음',noImgAria:'사진 없음: 출처에서 사용 가능한 행사 이미지를 제공하지 않음',noImgNote:'출처 페이지에서 사용 가능한 행사 사진을 제공하지 않았습니다.',mapTitle:'Google 지도에서 이 장소 열기',placeLabel:'장소(Google 지도 열기)',costLabel:'요금 안내',distLabel:'직선 거리',copy:'복사',copied:'복사됨',copyFail:'복사 실패',manualHint:'브라우저가 자동 복사를 막았습니다. 아래에 전체 내용이 표시되어 있으니 길게 눌러 선택한 뒤 복사하세요:',share:'공유',source:'행사 출처 보기',sourceTba:'출처 확인 중',close:'닫기',copyAddr:'주소 복사',shareAria:'이 행사 공유',distHint:'위치를 사용하면 거리가 표시됩니다',allDates:'전체 기간',thisWeek:'이번 주',tgWeek:'추수감사절 주',distFmt:'직선 거리 약 {mi} mi',viewDetails:'{t} 상세 보기',langAria:'언어 선택',thanksgiving:'추수감사절',listSep:', ',fromPre:'',fromSuf:'부터'},
-      ja:{searchPh:'イベント・場所を検索…',searchAria:'イベントを検索',clearSearch:'検索をクリア',noResults:'関連するイベントが見つかりませんでした。別のキーワードをお試しください。',docTitle:'サンディエゴの家族向けイベント',h1:'サンディエゴ家族向けイベントカレンダー',wcLabel:'現在の掲載範囲',wcRange:'2026年12月4日 – 12月26日',wcNext:'次回更新：12月5日 00:05',all:'すべてのイベント',free:'無料',paid:'有料／未定',feeAria:'料金で絞り込む',timeAria:'日付で絞り込む',myLoc:'現在地',useGps:'現在地を使う',clear:'クリア',locNote:'位置情報はご自身のブラウザにのみ保存され、アップロードされることはありません。GPS測位で住所が誰かに送信されることもありません。',savedLoc:'位置情報が保存されました。カードには直線距離が表示されます。',noGeo:'このブラウザは位置情報に対応していないため、距離を表示できません。',locating:'測位中…',gpsOk:'現在地を使用中です。カードの直線距離が更新されました。',gpsFail:'現在地を取得できませんでした（許可されていないか、タイムアウトしました）。位置情報の利用を許可して再試行してください。',cleared:'保存した位置情報をクリアしました。',empty:'この条件に合うイベントはありません。期間や料金カテゴリを変えてみてください。',loadingMore:'イベントを読み込み中…',badge:'関連画像',noImg:'画像なし',noImgAria:'画像なし：提供元に使用できるイベント画像がありません',noImgNote:'提供元のページに使用できるイベント写真がありませんでした。',mapTitle:'Googleマップでこの場所を開く',placeLabel:'場所（Googleマップを開く）',costLabel:'料金の詳細',distLabel:'直線距離',copy:'コピー',copied:'コピーしました',copyFail:'コピーに失敗しました',manualHint:'ブラウザが自動コピーをブロックしました。全文が下に表示されています。長押しして選択し、コピーしてください：',share:'共有',source:'イベントの情報元を見る',sourceTba:'情報元を確認中',close:'閉じる',copyAddr:'住所をコピー',shareAria:'このイベントを共有',distHint:'位置情報を使うと距離が表示されます',allDates:'すべての期間',thisWeek:'今週',tgWeek:'感謝祭の週',distFmt:'直線距離 約{mi} mi',viewDetails:'{t}の詳細を見る',langAria:'言語を選択',thanksgiving:'感謝祭',listSep:'、',fromPre:'',fromSuf:'から'}
+      zh:{today:'今天',tomorrow:'明天',searchPh:'搜索活动、地点…',searchAria:'搜索活动',clearSearch:'清除搜索',noResults:'没有找到相关活动，换个关键词试试。',docTitle:'San Diego 亲子活动',h1:'San Diego 亲子活动日历',wcLabel:'当前收录范围',wcRange:'2026 年 12 月 4 日—12 月 26 日',wcNext:'下次更新：12 月 5 日 00:05',all:'全部活动',free:'免费',paid:'收费/待确认',feeAria:'按费用筛选',timeAria:'按时间段筛选',myLoc:'我的位置',useGps:'使用当前位置',clear:'清除',locNote:'位置只存在你自己的浏览器里，不会上传；GPS 定位也不会把地址发给任何人。',savedLoc:'已保存你的位置，卡片显示的是直线距离。',noGeo:'这个浏览器不支持定位，暂时无法显示距离。',locating:'定位中…',gpsOk:'已使用当前位置，卡片上的直线距离已更新。',gpsFail:'没能获取当前位置（可能未授权定位，或定位超时），请允许定位后重试。',cleared:'已清除保存的位置。',empty:'这个筛选组合下暂时没有活动，换个时段或费用类别看看。',loadingMore:'正在加载更多活动…',badge:'非原图',noImg:'暂无图片',noImgAria:'暂无图片：来源未提供可用活动图片',noImgNote:'来源页面未提供可用活动图片。',mapTitle:'在 Google 地图打开这个地点',placeLabel:'地点（点开 Google 地图）',costLabel:'费用说明',distLabel:'直线距离',copy:'复制',copied:'已复制',copyFail:'复制失败',manualHint:'自动复制被浏览器拦住了，完整内容已显示在下面，长按选中即可复制：',share:'分享',source:'查看活动来源',sourceTba:'来源待确认',close:'关闭',copyAddr:'复制地址',shareAria:'分享这个活动',distHint:'使用定位后显示距离',allDates:'所有时段',thisWeek:'本周',tgWeek:'感恩节周',distFmt:'直线距离约 {mi} mi',viewDetails:'查看 {t} 详情',langAria:'选择语言',thanksgiving:'感恩节',listSep:'、',fromPre:'',fromSuf:'起'},
+      en:{today:'Today',tomorrow:'Tomorrow',searchPh:'Search events, places…',searchAria:'Search events',clearSearch:'Clear search',noResults:'No events found — try a different keyword.',docTitle:'San Diego Family Events',h1:'San Diego Family Events Calendar',wcLabel:'Coverage',wcRange:'Dec 4 – Dec 26, 2026',wcNext:'Next update: Dec 5, 00:05',all:'All events',free:'Free',paid:'Paid / TBA',feeAria:'Filter by price',timeAria:'Filter by date',myLoc:'My location',useGps:'Use my location',clear:'Clear',locNote:'Your location is stored only in your own browser and is never uploaded; GPS positioning never sends your address to anyone.',savedLoc:'Your location is saved; cards show straight-line distance.',noGeo:'This browser doesn’t support location, so distance can’t be shown.',locating:'Locating…',gpsOk:'Using your current location; straight-line distances on the cards are updated.',gpsFail:'Couldn’t get your current location (permission denied or timed out). Allow location access and try again.',cleared:'Saved location cleared.',empty:'No events match this combination — try a different date range or price category.',loadingMore:'Loading more events…',badge:'Related image',noImg:'No photo',noImgAria:'No photo: the source provided no usable event image',noImgNote:'The source page provided no usable event photo.',mapTitle:'Open this place in Google Maps',placeLabel:'Location (opens Google Maps)',costLabel:'Price details',distLabel:'Straight-line distance',copy:'Copy',copied:'Copied',copyFail:'Copy failed',manualHint:'Automatic copy was blocked by the browser. The full text is shown below — long-press to select and copy it:',share:'Share',source:'View event source',sourceTba:'Source TBA',close:'Close',copyAddr:'Copy address',shareAria:'Share this event',distHint:'Use location to see distance',allDates:'All dates',thisWeek:'This week',tgWeek:'Thanksgiving week',distFmt:'Straight-line ≈ {mi} mi',viewDetails:'View details: {t}',langAria:'Choose language',thanksgiving:'Thanksgiving',listSep:', ',fromPre:'From ',fromSuf:''},
+      es:{today:'Hoy',tomorrow:'Mañana',searchPh:'Buscar eventos, lugares…',searchAria:'Buscar eventos',clearSearch:'Borrar búsqueda',noResults:'No se encontraron eventos: prueba con otra palabra clave.',docTitle:'Eventos familiares en San Diego',h1:'Calendario de eventos familiares en San Diego',wcLabel:'Cobertura actual',wcRange:'4 dic – 26 dic 2026',wcNext:'Próxima actualización: 5 dic, 00:05',all:'Todos los eventos',free:'Gratis',paid:'De pago / por confirmar',feeAria:'Filtrar por precio',timeAria:'Filtrar por fecha',myLoc:'Mi ubicación',useGps:'Usar mi ubicación',clear:'Borrar',locNote:'Tu ubicación se guarda solo en tu propio navegador y nunca se sube; el GPS nunca envía tu dirección a nadie.',savedLoc:'Tu ubicación está guardada; las tarjetas muestran la distancia en línea recta.',noGeo:'Este navegador no admite ubicación, por lo que no se puede mostrar la distancia.',locating:'Buscando ubicación…',gpsOk:'Usando tu ubicación actual; las distancias en línea recta de las tarjetas están actualizadas.',gpsFail:'No se pudo obtener tu ubicación actual (permiso denegado o tiempo agotado). Permite el acceso a la ubicación e inténtalo de nuevo.',cleared:'Ubicación guardada borrada.',empty:'Ningún evento coincide con esta combinación: prueba con otro rango de fechas o categoría de precio.',loadingMore:'Cargando más eventos…',badge:'Imagen relacionada',noImg:'Sin foto',noImgAria:'Sin foto: la fuente no proporcionó una imagen utilizable del evento',noImgNote:'La página de origen no proporcionó una foto utilizable del evento.',mapTitle:'Abrir este lugar en Google Maps',placeLabel:'Lugar (abre Google Maps)',costLabel:'Detalles del precio',distLabel:'Distancia en línea recta',copy:'Copiar',copied:'Copiado',copyFail:'Error al copiar',manualHint:'El navegador bloqueó la copia automática. El texto completo aparece abajo: mantén presionado para seleccionarlo y copiarlo:',share:'Compartir',source:'Ver la fuente del evento',sourceTba:'Fuente por confirmar',close:'Cerrar',copyAddr:'Copiar dirección',shareAria:'Compartir este evento',distHint:'Usa la ubicación para ver la distancia',allDates:'Todas las fechas',thisWeek:'Esta semana',tgWeek:'Semana de Acción de Gracias',distFmt:'Distancia en línea recta ≈ {mi} mi',viewDetails:'Ver detalles: {t}',langAria:'Elegir idioma',thanksgiving:'Acción de Gracias',listSep:', ',fromPre:'Desde el ',fromSuf:''},
+      tl:{today:'Ngayon',tomorrow:'Bukas',searchPh:'Maghanap ng event, lugar…',searchAria:'Maghanap ng mga event',clearSearch:'I-clear ang paghahanap',noResults:'Walang nahanap na event — subukan ang ibang keyword.',docTitle:'Mga Family Event sa San Diego',h1:'Kalendaryo ng Mga Family Event sa San Diego',wcLabel:'Saklaw ngayon',wcRange:'Dis 4 – Dis 26, 2026',wcNext:'Susunod na update: Dis 5, 00:05',all:'Lahat ng event',free:'Libre',paid:'May bayad / TBA',feeAria:'I-filter ayon sa presyo',timeAria:'I-filter ayon sa petsa',myLoc:'Aking lokasyon',useGps:'Gamitin ang aking lokasyon',clear:'I-clear',locNote:'Ang lokasyon mo ay naka-save lang sa sarili mong browser at hindi kailanman ina-upload; hindi ipinapadala ng GPS ang address mo kaninuman.',savedLoc:'Naka-save na ang lokasyon mo; tuwid na distansya ang ipinapakita sa mga card.',noGeo:'Hindi sumusuporta ng lokasyon ang browser na ito, kaya hindi maipapakita ang distansya.',locating:'Hinahanap ang lokasyon…',gpsOk:'Ginagamit ang kasalukuyan mong lokasyon; na-update na ang mga tuwid na distansya sa mga card.',gpsFail:'Hindi makuha ang kasalukuyan mong lokasyon (tinanggihan ang pahintulot o nag-time out). Payagan ang access sa lokasyon at subukang muli.',cleared:'Na-clear na ang naka-save na lokasyon.',empty:'Walang event na tumutugma sa kombinasyong ito — subukan ang ibang saklaw ng petsa o kategorya ng presyo.',loadingMore:'Naglo-load ng higit pang event…',badge:'Kaugnay na larawan',noImg:'Walang larawan',noImgAria:'Walang larawan: walang magagamit na larawan ng event ang ibinigay ng source',noImgNote:'Walang magagamit na larawan ng event ang ibinigay ng source page.',mapTitle:'Buksan ang lugar na ito sa Google Maps',placeLabel:'Lugar (bubuksan ang Google Maps)',costLabel:'Mga detalye ng presyo',distLabel:'Tuwid na distansya',copy:'Kopyahin',copied:'Nakopya na',copyFail:'Hindi nakopya',manualHint:'Hinarang ng browser ang awtomatikong pagkopya. Buong nakalagay ang teksto sa ibaba — pindutin nang matagal para piliin at kopyahin ito:',share:'Ibahagi',source:'Tingnan ang source ng event',sourceTba:'Kinukumpirma pa ang source',close:'Isara',copyAddr:'Kopyahin ang address',shareAria:'Ibahagi ang event na ito',distHint:'Gamitin ang lokasyon para makita ang distansya',allDates:'Lahat ng petsa',thisWeek:'Ngayong linggo',tgWeek:'Linggo ng Thanksgiving',distFmt:'Tuwid na distansya ≈ {mi} mi',viewDetails:'Tingnan ang mga detalye: {t}',langAria:'Pumili ng wika',thanksgiving:'Thanksgiving',listSep:', ',fromPre:'Mula ',fromSuf:''},
+      vi:{today:'Hôm nay',tomorrow:'Ngày mai',searchPh:'Tìm sự kiện, địa điểm…',searchAria:'Tìm sự kiện',clearSearch:'Xóa tìm kiếm',noResults:'Không tìm thấy sự kiện nào — hãy thử từ khóa khác.',docTitle:'Sự kiện gia đình ở San Diego',h1:'Lịch sự kiện gia đình ở San Diego',wcLabel:'Phạm vi hiện tại',wcRange:'4 tháng 12 – 26 tháng 12, 2026',wcNext:'Cập nhật tiếp theo: 5 tháng 12, 00:05',all:'Tất cả sự kiện',free:'Miễn phí',paid:'Có phí / chờ xác nhận',feeAria:'Lọc theo giá',timeAria:'Lọc theo ngày',myLoc:'Vị trí của tôi',useGps:'Dùng vị trí của tôi',clear:'Xóa',locNote:'Vị trí của bạn chỉ được lưu trong trình duyệt của chính bạn và không bao giờ được tải lên; GPS không bao giờ gửi địa chỉ của bạn cho bất kỳ ai.',savedLoc:'Đã lưu vị trí của bạn; các thẻ hiển thị khoảng cách đường thẳng.',noGeo:'Trình duyệt này không hỗ trợ định vị nên không thể hiển thị khoảng cách.',locating:'Đang định vị…',gpsOk:'Đang dùng vị trí hiện tại của bạn; khoảng cách đường thẳng trên các thẻ đã được cập nhật.',gpsFail:'Không lấy được vị trí hiện tại của bạn (quyền bị từ chối hoặc quá thời gian chờ). Hãy cho phép truy cập vị trí và thử lại.',cleared:'Đã xóa vị trí đã lưu.',empty:'Không có sự kiện nào khớp với lựa chọn này — hãy thử khoảng ngày hoặc loại giá khác.',loadingMore:'Đang tải thêm sự kiện…',badge:'Hình ảnh liên quan',noImg:'Chưa có ảnh',noImgAria:'Chưa có ảnh: nguồn không cung cấp hình ảnh sự kiện khả dụng',noImgNote:'Trang nguồn không cung cấp ảnh sự kiện khả dụng.',mapTitle:'Mở địa điểm này trong Google Maps',placeLabel:'Địa điểm (mở Google Maps)',costLabel:'Chi tiết chi phí',distLabel:'Khoảng cách đường thẳng',copy:'Sao chép',copied:'Đã sao chép',copyFail:'Sao chép thất bại',manualHint:'Trình duyệt đã chặn sao chép tự động. Toàn bộ nội dung hiển thị bên dưới — nhấn giữ để chọn và sao chép:',share:'Chia sẻ',source:'Xem nguồn sự kiện',sourceTba:'Nguồn chờ xác nhận',close:'Đóng',copyAddr:'Sao chép địa chỉ',shareAria:'Chia sẻ sự kiện này',distHint:'Dùng vị trí để xem khoảng cách',allDates:'Tất cả các ngày',thisWeek:'Tuần này',tgWeek:'Tuần Lễ Tạ Ơn',distFmt:'Khoảng cách đường thẳng ≈ {mi} mi',viewDetails:'Xem chi tiết: {t}',langAria:'Chọn ngôn ngữ',thanksgiving:'Lễ Tạ Ơn',listSep:', ',fromPre:'Từ ',fromSuf:''},
+      ar:{today:'اليوم',tomorrow:'غدًا',searchPh:'ابحث عن فعالية أو مكان…',searchAria:'بحث في الفعاليات',clearSearch:'مسح البحث',noResults:'لم يتم العثور على فعاليات مطابقة — جرّب كلمة أخرى.',docTitle:'فعاليات عائلية في سان دييغو',h1:'تقويم الفعاليات العائلية في سان دييغو',wcLabel:'النطاق الحالي',wcRange:'4 ديسمبر – 26 ديسمبر 2026',wcNext:'التحديث التالي: 5 ديسمبر، 00:05',all:'كل الفعاليات',free:'مجاني',paid:'مدفوع / قيد التأكيد',feeAria:'تصفية حسب السعر',timeAria:'تصفية حسب التاريخ',myLoc:'موقعي',useGps:'استخدام موقعي',clear:'مسح',locNote:'يُحفظ موقعك في متصفحك فقط ولا يُرفع أبدًا؛ ولا يرسل نظام GPS عنوانك إلى أي شخص.',savedLoc:'تم حفظ موقعك؛ تعرض البطاقات المسافة بخط مستقيم.',noGeo:'هذا المتصفح لا يدعم تحديد الموقع، لذا لا يمكن عرض المسافة.',locating:'جارٍ تحديد الموقع…',gpsOk:'يتم استخدام موقعك الحالي؛ تم تحديث المسافات بخط مستقيم على البطاقات.',gpsFail:'تعذّر الحصول على موقعك الحالي (تم رفض الإذن أو انتهت المهلة). اسمح بالوصول إلى الموقع وحاول مرة أخرى.',cleared:'تم مسح الموقع المحفوظ.',empty:'لا توجد فعاليات تطابق هذا الاختيار — جرّب نطاق تواريخ أو فئة سعر مختلفة.',loadingMore:'جارٍ تحميل المزيد من الفعاليات…',badge:'صورة ذات صلة',noImg:'لا توجد صورة',noImgAria:'لا توجد صورة: لم يوفّر المصدر صورة فعالية صالحة للاستخدام',noImgNote:'لم توفّر صفحة المصدر صورة فعالية صالحة للاستخدام.',mapTitle:'فتح هذا المكان في خرائط Google',placeLabel:'المكان (يفتح خرائط Google)',costLabel:'تفاصيل السعر',distLabel:'المسافة بخط مستقيم',copy:'نسخ',copied:'تم النسخ',copyFail:'فشل النسخ',manualHint:'منع المتصفح النسخ التلقائي. يظهر النص كاملًا أدناه — اضغط مطولًا لتحديده ونسخه:',share:'مشاركة',source:'عرض مصدر الفعالية',sourceTba:'المصدر قيد التأكيد',close:'إغلاق',copyAddr:'نسخ العنوان',shareAria:'مشاركة هذه الفعالية',distHint:'استخدم الموقع لعرض المسافة',allDates:'كل التواريخ',thisWeek:'هذا الأسبوع',tgWeek:'أسبوع عيد الشكر',distFmt:'المسافة بخط مستقيم ≈ {mi} ميل',viewDetails:'عرض التفاصيل: {t}',langAria:'اختيار اللغة',thanksgiving:'عيد الشكر',listSep:'، ',fromPre:'ابتداءً من ',fromSuf:''},
+      ko:{today:'오늘',tomorrow:'내일',searchPh:'행사, 장소 검색…',searchAria:'행사 검색',clearSearch:'검색 지우기',noResults:'관련 행사를 찾지 못했습니다. 다른 검색어를 입력해 보세요.',docTitle:'샌디에이고 가족 행사',h1:'샌디에이고 가족 행사 캘린더',wcLabel:'현재 수록 범위',wcRange:'2026년 12월 4일 – 12월 26일',wcNext:'다음 업데이트: 12월 5일 00:05',all:'전체 행사',free:'무료',paid:'유료/미정',feeAria:'가격으로 필터',timeAria:'날짜로 필터',myLoc:'내 위치',useGps:'현재 위치 사용',clear:'지우기',locNote:'위치는 본인의 브라우저에만 저장되며 업로드되지 않습니다. GPS 위치 확인도 주소를 누구에게도 보내지 않습니다.',savedLoc:'위치가 저장되었습니다. 카드에는 직선 거리가 표시됩니다.',noGeo:'이 브라우저는 위치 확인을 지원하지 않아 거리를 표시할 수 없습니다.',locating:'위치 확인 중…',gpsOk:'현재 위치를 사용 중입니다. 카드의 직선 거리가 업데이트되었습니다.',gpsFail:'현재 위치를 가져오지 못했습니다(위치 권한이 거부되었거나 시간이 초과됨). 위치 접근을 허용한 뒤 다시 시도해 주세요.',cleared:'저장된 위치가 지워졌습니다.',empty:'이 조건에 맞는 행사가 없습니다. 다른 기간이나 가격 분류를 선택해 보세요.',loadingMore:'행사를 더 불러오는 중…',badge:'관련 이미지',noImg:'사진 없음',noImgAria:'사진 없음: 출처에서 사용 가능한 행사 이미지를 제공하지 않음',noImgNote:'출처 페이지에서 사용 가능한 행사 사진을 제공하지 않았습니다.',mapTitle:'Google 지도에서 이 장소 열기',placeLabel:'장소(Google 지도 열기)',costLabel:'요금 안내',distLabel:'직선 거리',copy:'복사',copied:'복사됨',copyFail:'복사 실패',manualHint:'브라우저가 자동 복사를 막았습니다. 아래에 전체 내용이 표시되어 있으니 길게 눌러 선택한 뒤 복사하세요:',share:'공유',source:'행사 출처 보기',sourceTba:'출처 확인 중',close:'닫기',copyAddr:'주소 복사',shareAria:'이 행사 공유',distHint:'위치를 사용하면 거리가 표시됩니다',allDates:'전체 기간',thisWeek:'이번 주',tgWeek:'추수감사절 주',distFmt:'직선 거리 약 {mi} mi',viewDetails:'{t} 상세 보기',langAria:'언어 선택',thanksgiving:'추수감사절',listSep:', ',fromPre:'',fromSuf:'부터'},
+      ja:{today:'今日',tomorrow:'明日',searchPh:'イベント・場所を検索…',searchAria:'イベントを検索',clearSearch:'検索をクリア',noResults:'関連するイベントが見つかりませんでした。別のキーワードをお試しください。',docTitle:'サンディエゴの家族向けイベント',h1:'サンディエゴ家族向けイベントカレンダー',wcLabel:'現在の掲載範囲',wcRange:'2026年12月4日 – 12月26日',wcNext:'次回更新：12月5日 00:05',all:'すべてのイベント',free:'無料',paid:'有料／未定',feeAria:'料金で絞り込む',timeAria:'日付で絞り込む',myLoc:'現在地',useGps:'現在地を使う',clear:'クリア',locNote:'位置情報はご自身のブラウザにのみ保存され、アップロードされることはありません。GPS測位で住所が誰かに送信されることもありません。',savedLoc:'位置情報が保存されました。カードには直線距離が表示されます。',noGeo:'このブラウザは位置情報に対応していないため、距離を表示できません。',locating:'測位中…',gpsOk:'現在地を使用中です。カードの直線距離が更新されました。',gpsFail:'現在地を取得できませんでした（許可されていないか、タイムアウトしました）。位置情報の利用を許可して再試行してください。',cleared:'保存した位置情報をクリアしました。',empty:'この条件に合うイベントはありません。期間や料金カテゴリを変えてみてください。',loadingMore:'イベントを読み込み中…',badge:'関連画像',noImg:'画像なし',noImgAria:'画像なし：提供元に使用できるイベント画像がありません',noImgNote:'提供元のページに使用できるイベント写真がありませんでした。',mapTitle:'Googleマップでこの場所を開く',placeLabel:'場所（Googleマップを開く）',costLabel:'料金の詳細',distLabel:'直線距離',copy:'コピー',copied:'コピーしました',copyFail:'コピーに失敗しました',manualHint:'ブラウザが自動コピーをブロックしました。全文が下に表示されています。長押しして選択し、コピーしてください：',share:'共有',source:'イベントの情報元を見る',sourceTba:'情報元を確認中',close:'閉じる',copyAddr:'住所をコピー',shareAria:'このイベントを共有',distHint:'位置情報を使うと距離が表示されます',allDates:'すべての期間',thisWeek:'今週',tgWeek:'感謝祭の週',distFmt:'直線距離 約{mi} mi',viewDetails:'{t}の詳細を見る',langAria:'言語を選択',thanksgiving:'感謝祭',listSep:'、',fromPre:'',fromSuf:'から'}
     };
     function T(k){const u=UI[LANG];if(u&&u[k]!==undefined)return u[k];return UI.zh[k]!==undefined?UI.zh[k]:k}
     const COUNT_FMT={zh:n=>n+' 项',en:n=>n+' event'+(n===1?'':'s'),es:n=>n+' eventos',tl:n=>n+' event',vi:n=>n+' sự kiện',ar:n=>n+' فعالية',ko:n=>n+'개',ja:n=>n+' 件'};
@@ -3019,7 +3118,7 @@
     }
     const calendar=document.getElementById('calendar');
     const dialog=document.getElementById('event-dialog');
-    const icons={pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg>',car:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14a2 2 0 0 1 2 2v4h-2.5m-13.5 0H3v-4a2 2 0 0 1 2-2Zm1.5 6a1.8 1.8 0 1 0 0-.01M17.5 17a1.8 1.8 0 1 0 0-.01"/></svg>',straight:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M6.8 17.2 17.2 6.8" stroke-dasharray="3 3.4"/></svg>',ext:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'};
+    const icons={venue:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15"/><path d="M14 9h5a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M7.5 8.5h3M7.5 12h3M7.5 15.5h3"/></svg>',pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg>',car:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14a2 2 0 0 1 2 2v4h-2.5m-13.5 0H3v-4a2 2 0 0 1 2-2Zm1.5 6a1.8 1.8 0 1 0 0-.01M17.5 17a1.8 1.8 0 1 0 0-.01"/></svg>',straight:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M6.8 17.2 17.2 6.8" stroke-dasharray="3 3.4"/></svg>',ext:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'};
     let filter='all';
     let timeRange='all';
     let searchQuery='';
@@ -3123,12 +3222,51 @@
     feedSentinel.className='load-sentinel';
     feedSentinel.setAttribute('aria-hidden','true');
     feedSentinel.innerHTML='<span class="spin"></span><span class="load-txt"></span>';
+    // —— 日期段标题：今天／明天用「Today 星期」式，其余用「日期 星期」式；
+    // dayLabel 不是纯星期（如「11月20日起」「每周日」）时原样保留在副标题里，
+    // 不丢任何原有信息。日期按 America/Los_Angeles 时区算，与活动数据一致。
+    const _LA_DF=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'});
+    function laDateStr(offsetDays){
+      const parts=_LA_DF.formatToParts(new Date(Date.now()+offsetDays*86400000));
+      let y='',mo='',da='';
+      parts.forEach(p=>{if(p.type==='year')y=p.value;else if(p.type==='month')mo=p.value;else if(p.type==='day')da=p.value});
+      return y+'-'+mo+'-'+da;
+    }
+    const TODAY_STR=laDateStr(0);
+    const TOMORROW_STR=laDateStr(1);
+    const _FMT_LONG={};
+    function fmtDayLong(dt){
+      if(!_FMT_LONG[LANG]){const loc=(LANG_META[LANG]||{}).html||'en';_FMT_LONG[LANG]=new Intl.DateTimeFormat(loc,{weekday:'long',timeZone:'America/Los_Angeles'})}
+      return _FMT_LONG[LANG].format(dt);
+    }
     function buildDaySection(list){
       const group=list[0].group;
+      const gd=new Date(group+'T12:00:00-08:00');
+      let headMain,headSub;
+      if(group===TODAY_STR){headMain=T('today');headSub=fmtDayLong(gd)}
+      else if(group===TOMORROW_STR){headMain=T('tomorrow');headSub=fmtDayLong(gd)}
+      else{headMain=list[0].date;headSub=(list[0].dayLabel===fmtDay(gd))?fmtDayLong(gd):list[0].dayLabel}
       const section=document.createElement('section'); section.className='day';section.id='date-'+group;
-      section.innerHTML=`<header class="day-label"><div><div class="dow">${list[0].dayLabel}</div><div class="date">${list[0].date}</div></div><div class="day-line"></div><div class="day-count">${fmtCount(list.length)}</div></header><div class="events"></div>`;
+      section.innerHTML=`<header class="day-label"><span class="day-dot" aria-hidden="true"></span><div class="day-head"><span class="d-main">${headMain}</span><span class="d-sub">${headSub}</span></div><span class="day-count">${fmtCount(list.length)}</span></header><div class="events"></div>`;
       const grid=section.querySelector('.events');
-      list.forEach(e=>{const wrap=document.createElement('div');const isRelated=isRelatedImg(e);const media=e.img?`<span class="media-wrap"><img src="${e.img}" alt="${e.alt}" loading="lazy" decoding="async">${isRelated?'<span class="img-badge">'+T('badge')+'</span>':''}</span>`:`<span class="date-art" aria-label="${T('noImgAria')}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="8" r="1.5"/></svg><b>${T('noImg')}</b></span>`;const mUrl=mapsUrlFor(e);const dt=distText(e);const whereHtml=mUrl?`<a class="where where-link" href="${mUrl}" target="_blank" rel="noopener" data-map-link="1" title="${T('mapTitle')}">${icons.pin}<span>${e.place}</span></a>`:`<span class="where">${icons.pin}<span>${e.place}</span></span>`;const distHtml=dt?`<span class="dist${myLoc?'':' is-hint'}">${icons.straight}<span>${dt}</span></span>`:'';wrap.innerHTML=`<div class="event ${e.img?'':'no-image'}" role="button" tabindex="0" data-type="${e.type}" data-id="${e.uid}" aria-label="${T('viewDetails').replace('{t}',e.title)}">${media}<span class="event-copy"><span class="topline"><span class="time">${e.time}</span><span class="price">${e.price}</span></span><h2>${e.title}</h2>${whereHtml}${distHtml}<span class="peek">${e.desc}</span></span></div>`;grid.appendChild(wrap)});
+      list.forEach(e=>{
+        const isRelated=isRelatedImg(e);
+        const media=e.img?`<span class="media-wrap"><img src="${e.img}" alt="${e.alt}" loading="lazy" decoding="async">${isRelated?'<span class="img-badge">'+T('badge')+'</span>':''}</span>`:`<span class="date-art" aria-label="${T('noImgAria')}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="8" r="1.5"/></svg><b>${T('noImg')}</b></span>`;
+        const mUrl=mapsUrlFor(e);
+        const dt=distText(e);
+        const placeTxt=e.place||'';const addrTxt=e.address||'';
+        const sameAddr=!addrTxt||addrTxt===placeTxt||placeTxt.indexOf(addrTxt)>=0;
+        const addrRow=txt=>mUrl?`<a class="where where-link" href="${mUrl}" target="_blank" rel="noopener" data-map-link="1" title="${T('mapTitle')}">${icons.pin}<span>${txt}</span></a>`:`<span class="where">${icons.pin}<span>${txt}</span></span>`;
+        const rowsHtml=sameAddr?addrRow(placeTxt):`<span class="venue-row">${icons.venue}<span>${placeTxt}</span></span>`+addrRow(addrTxt);
+        const distHtml=dt?`<span class="dist${myLoc?'':' is-hint'}">${icons.straight}<span>${dt}</span></span>`:'';
+        const card=document.createElement('div');
+        card.className='event'+(e.img?'':' no-image');
+        card.setAttribute('role','button');card.setAttribute('tabindex','0');
+        card.dataset.type=e.type;card.dataset.id=e.uid;
+        card.setAttribute('aria-label',T('viewDetails').replace('{t}',e.title));
+        card.innerHTML=`<div class="event-main"><span class="card-time">${e.time}</span><h2>${e.title}</h2>${rowsHtml}<span class="card-foot"><span class="price">${e.price}</span>${distHtml}</span></div>${media}`;
+        grid.appendChild(card);
+      });
       return section;
     }
     function appendBatch(){
@@ -3189,6 +3327,8 @@
       searchInput.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&searchInput.value){searchInput.value='';applySearch()}});
     }
     if(searchClearBtn)searchClearBtn.addEventListener('click',()=>{searchInput.value='';applySearch();searchInput.focus()});
+    const searchJump=document.getElementById('search-jump');
+    if(searchJump)searchJump.addEventListener('click',()=>{const bar=document.querySelector('.search-bar');if(bar)bar.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{try{searchInput.focus({preventScroll:true})}catch(_){try{searchInput.focus()}catch(__){}}},280)});
     // 卡片点击 / 键盘打开详情：事件委托挂在 #calendar 上一次即可，
     // 后续批次追加的卡片不用逐个重新绑定。
     calendar.addEventListener('click',ev=>{
@@ -3447,6 +3587,7 @@
       document.getElementById('lang-btn-label').textContent=(LANG_META[LANG]||{}).name||LANG;
       const searchInputEl=document.getElementById('search-input');if(searchInputEl){searchInputEl.placeholder=T('searchPh');searchInputEl.setAttribute('aria-label',T('searchAria'))}
       const searchClearEl=document.getElementById('search-clear');if(searchClearEl)searchClearEl.setAttribute('aria-label',T('clearSearch'));
+      const searchJumpEl=document.getElementById('search-jump');if(searchJumpEl)searchJumpEl.setAttribute('aria-label',T('searchAria'));
       document.getElementById('lang-btn').setAttribute('aria-label',T('langAria'));
       document.getElementById('lang-menu').setAttribute('aria-label',T('langAria'));
       document.querySelectorAll('.lang-option').forEach(o=>{const on=o.dataset.lang===LANG;o.classList.toggle('active',on);o.setAttribute('aria-selected',String(on))});
