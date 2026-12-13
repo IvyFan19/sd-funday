@@ -192,20 +192,6 @@
     .fee-option.active:hover{background:var(--ink)}
     .fee-option small{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:var(--surface-2);color:var(--muted);font-size:11px}
     .fee-option.active small{background:rgba(255,255,255,.22);color:inherit}
-    /* —— 我的位置 —— */
-    .my-loc{margin:12px 0 4px;padding:14px 16px;border:1px solid var(--line);background:var(--surface);border-radius:14px}
-    .my-loc-title{font-weight:800;font-size:14px;display:flex;align-items:center;gap:7px;margin-bottom:10px}
-    .my-loc-title svg{flex:0 0 auto;color:var(--orange)}
-    .my-loc-row{display:flex;gap:8px;flex-wrap:wrap}
-    .my-loc-btn{flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700;font-size:14px;line-height:1.35;white-space:nowrap}
-    .my-loc-btn.primary{background:var(--ink);color:var(--paper);border-color:transparent}
-    .my-loc-btn:hover{filter:brightness(1.12)}
-    .my-loc-btn:disabled{opacity:.55;cursor:wait}
-    .my-loc-btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-    .my-loc-note{margin:9px 0 0;font-size:12px;color:var(--muted)}
-    .my-loc-status{margin:7px 0 0;font-size:12.5px;font-weight:600;color:var(--green-bright)}
-    .my-loc-status:empty{display:none}
-    .my-loc-status.err{color:var(--orange)}
     /* —— 时间轴 + 日期段 —— */
     #calendar{margin-top:10px}
     .day{position:relative;padding-inline-start:30px;margin:0 0 34px;scroll-margin-top:84px}
@@ -232,10 +218,6 @@
     .where-link:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:4px}
     .card-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:11px}
     .price{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--pill-bg);color:var(--pill-tx);line-height:1.35}
-    .dist{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink)}
-    .dist svg{flex:0 0 auto;color:var(--orange)}
-    .dist.is-hint{color:var(--faint);font-weight:500}
-    .dist.is-hint svg{color:var(--faint)}
     .media-wrap{position:relative;flex:0 0 auto;width:112px;height:112px;align-self:flex-start;border-radius:12px;overflow:hidden;background:var(--surface-2)}
     .media-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
     .img-badge{position:absolute;right:6px;bottom:6px;background:rgba(16,16,18,.85);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;letter-spacing:.02em;pointer-events:none;z-index:2}
@@ -291,7 +273,6 @@
       .top-btns{justify-content:flex-end}
       .week-card{width:100%}
       .week-card strong{font-size:14.5px}
-      .my-loc{padding:12px 13px}.my-loc-btn{flex:1 1 auto;padding:10px 8px;font-size:13.5px}
       .tabs-wrap{padding:8px 0;flex-wrap:wrap}
       .tabs{display:none}
       .fee-filter{display:block}
@@ -383,16 +364,6 @@
       </div>
     </div></div>
 
-    <section class="my-loc" aria-label="我的位置">
-      <div class="my-loc-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg>我的位置</div>
-      <div class="my-loc-row">
-        <button class="my-loc-btn primary" id="my-addr-gps" type="button">使用当前位置</button>
-        <button class="my-loc-btn" id="my-addr-clear" type="button">清除</button>
-      </div>
-      <p class="my-loc-note">位置只存在你自己的浏览器里，不会上传；GPS 定位也不会把地址发给任何人。</p>
-      <p class="my-loc-status" id="my-loc-status" aria-live="polite"></p>
-    </section>
-
     <section id="calendar" aria-live="polite"></section>
   </main>
 
@@ -404,7 +375,7 @@
       <div class="modal-meta"><span class="chip" id="dialog-day"></span><span class="chip" id="dialog-time"></span><span class="chip cost" id="dialog-price"></span></div>
       <h2 id="dialog-title"></h2>
       <p class="desc" id="dialog-desc"></p>
-      <div class="detail-grid"><div class="detail"><b id="dlabel-place">地点（点开 Google 地图）</b><div class="place-row"><span id="dialog-place"></span><button class="copy-addr" id="dialog-copy" type="button" aria-label="复制地址">复制</button></div></div><div class="detail"><b id="dlabel-cost">费用说明</b><span id="dialog-cost"></span></div><div class="detail" id="dialog-dist-box"><b id="dlabel-dist">直线距离</b><span id="dialog-dist"></span></div></div>
+      <div class="detail-grid"><div class="detail"><b id="dlabel-place">地点（点开 Google 地图）</b><div class="place-row"><span id="dialog-place"></span><button class="copy-addr" id="dialog-copy" type="button" aria-label="复制地址">复制</button></div></div><div class="detail"><b id="dlabel-cost">费用说明</b><span id="dialog-cost"></span></div></div>
       <div class="dialog-actions"><a class="source" id="dialog-source" target="_blank" rel="noopener">查看活动来源 <span aria-hidden="true">↗</span></a><button class="share-btn" id="dialog-share" type="button" aria-label="分享这个活动"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg><span class="share-label">分享</span></button></div>
       <div class="manual-copy" id="manual-copy" hidden><p class="manual-copy-hint" id="manual-copy-hint"></p><textarea class="manual-copy-text" id="manual-copy-text" readonly rows="3" aria-label="link"></textarea></div>
       <p class="art-note" id="dialog-note"></p>
@@ -632,7 +603,7 @@
     const d6=events.find(e=>e.id==='d6');if(d6){d6.place='Mira Mesa Senior Center · 8460 Mira Mesa Blvd, San Diego, CA 92126';d6.address='Mira Mesa Senior Center · 8460 Mira Mesa Blvd, San Diego, CA 92126';d6.url='https://d6fallfestival.com/';d6.note='场地、地址和免费入场已由活动官网核实。';}
     const pumpkinSmash=events.find(e=>e.id==='pumpkin-smash');if(pumpkinSmash){pumpkinSmash.type='free';pumpkinSmash.time='12:30–3:30 PM';pumpkinSmash.place='Lakeside Community Center · 9841 Vine St, Lakeside, CA 92040';pumpkinSmash.address='Lakeside Community Center · 9841 Vine St, Lakeside, CA 92040';pumpkinSmash.price='免费';pumpkinSmash.cost='I Love A Clean San Diego 与 San Diego County 官方页面明确标示免费。';pumpkinSmash.url='https://www.sandiegocounty.gov/content/sdc/dpw/recycling/Events.html';pumpkinSmash.note='图片为同类活动（Pumpkin Smash）照片；本活动官方来源未提供图片。';}
     events.forEach(e=>{if(e.price.includes('待确认')||e.price.includes('票价未列'))e.type='paid'});
-    // 场馆坐标：[纬度, 经度]，由地图地理编码核实。直线距离在访客浏览器里用其自己输入的地址/位置实时计算；页面不含任何固定起点坐标。以后新增活动只要在此补上场馆坐标即可自动算距离，没有坐标的条目不显示距离。
+    // 场馆坐标：[纬度, 经度]，由地图地理编码核实，用于生成 Google 地图导航链接（见 mapsUrlFor）。以后新增活动在此补上场馆坐标即可，没有坐标的条目改用地点名搜索链接。
     const venueCoords={
       'otay-fair':[32.57685,-117.0686],'read-dogs':[32.95732,-117.04567],'clairemont':[32.8313,-117.20471],'nat-night':[32.73201,-117.14733],'drone-hp':[32.97538,-117.26242],
       'mellano-dia':[33.25998,-117.26273],'safari-autumn':[33.09762,-116.99545],'brick':[33.12591,-117.31094],'boo':[33.10349,-117.26847],'bernardo-fair':[33.0328,-117.04646],
@@ -666,14 +637,6 @@
       if(!isVaguePlace(e.place))return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place.replace(/·/g,', '));
       return null;
     }
-    // —— 我的位置 / 直线距离（免费版）：起点坐标只来自浏览器 GPS 定位，只存访客自己浏览器的 localStorage，不经过任何服务器、不发给任何人 ——
-    const MY_LOC_KEY='sd-my-location-v1';
-    let myLoc=null;
-    try{const savedLoc=JSON.parse(localStorage.getItem(MY_LOC_KEY)||'null');if(savedLoc&&typeof savedLoc.lat==='number'&&typeof savedLoc.lng==='number'&&isFinite(savedLoc.lat)&&isFinite(savedLoc.lng))myLoc={lat:savedLoc.lat,lng:savedLoc.lng,label:typeof savedLoc.label==='string'?savedLoc.label:''}}catch(_){myLoc=null}
-    function persistMyLoc(){try{if(myLoc)localStorage.setItem(MY_LOC_KEY,JSON.stringify(myLoc));else localStorage.removeItem(MY_LOC_KEY)}catch(_){}}
-    function haversineMi(lat1,lng1,lat2,lng2){const R=3958.8;const rad=Math.PI/180;const dLat=(lat2-lat1)*rad;const dLng=(lng2-lng1)*rad;const a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dLng/2)*Math.sin(dLng/2);return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))}
-    function formatMi(mi){if(mi<0.1)mi=0.1;if(mi<10)return (Math.round(mi*10)/10).toFixed(1);return String(Math.round(mi))}
-    function distText(e){const d=venueCoords[e.id];if(!d)return null;if(!myLoc)return T('distHint');const mi=formatMi(haversineMi(myLoc.lat,myLoc.lng,d[0],d[1]));return T('distFmt').replace('{mi}',mi)}
     const occurrenceMap={
       'organ':['2026-10-25','2026-11-01','2026-11-08','2026-11-15','2026-11-22','2026-11-29'],
       'legoland-holidays':['2026-11-22','2026-11-23','2026-11-24','2026-11-25','2026-11-26','2026-11-27','2026-11-28','2026-11-29']
@@ -3982,7 +3945,7 @@
     }
     const calendar=document.getElementById('calendar');
     const dialog=document.getElementById('event-dialog');
-    const icons={venue:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15"/><path d="M14 9h5a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M7.5 8.5h3M7.5 12h3M7.5 15.5h3"/></svg>',pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg>',car:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14a2 2 0 0 1 2 2v4h-2.5m-13.5 0H3v-4a2 2 0 0 1 2-2Zm1.5 6a1.8 1.8 0 1 0 0-.01M17.5 17a1.8 1.8 0 1 0 0-.01"/></svg>',straight:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M6.8 17.2 17.2 6.8" stroke-dasharray="3 3.4"/></svg>',ext:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'};
+    const icons={venue:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15"/><path d="M14 9h5a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M7.5 8.5h3M7.5 12h3M7.5 15.5h3"/></svg>',pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg>',car:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14a2 2 0 0 1 2 2v4h-2.5m-13.5 0H3v-4a2 2 0 0 1 2-2Zm1.5 6a1.8 1.8 0 1 0 0-.01M17.5 17a1.8 1.8 0 1 0 0-.01"/></svg>',ext:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'};
     let filter='all';
     let timeRange='all';
     let searchQuery='';
@@ -4117,18 +4080,16 @@
         const isRelated=isRelatedImg(e);
         const media=e.img?`<span class="media-wrap"><img src="${e.img}" alt="${e.alt}" loading="lazy" decoding="async">${isRelated?'<span class="img-badge">'+T('badge')+'</span>':''}</span>`:`<span class="date-art" aria-label="${T('noImgAria')}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="8" r="1.5"/></svg><b>${T('noImg')}</b></span>`;
         const mUrl=mapsUrlFor(e);
-        const dt=distText(e);
         const placeTxt=e.place||'';const addrTxt=e.address||'';
         const sameAddr=!addrTxt||addrTxt===placeTxt||placeTxt.indexOf(addrTxt)>=0;
         const addrRow=txt=>mUrl?`<a class="where where-link" href="${mUrl}" target="_blank" rel="noopener" data-map-link="1" title="${T('mapTitle')}">${icons.pin}<span>${txt}</span></a>`:`<span class="where">${icons.pin}<span>${txt}</span></span>`;
         const rowsHtml=sameAddr?addrRow(placeTxt):`<span class="venue-row">${icons.venue}<span>${placeTxt}</span></span>`+addrRow(addrTxt);
-        const distHtml=dt?`<span class="dist${myLoc?'':' is-hint'}">${icons.straight}<span>${dt}</span></span>`:'';
         const card=document.createElement('div');
         card.className='event'+(e.img?'':' no-image');
         card.setAttribute('role','button');card.setAttribute('tabindex','0');
         card.dataset.type=e.type;card.dataset.id=e.uid;
         card.setAttribute('aria-label',T('viewDetails').replace('{t}',e.title));
-        card.innerHTML=`<div class="event-main"><span class="card-time">${e.time}</span><h2>${e.title}</h2>${rowsHtml}<span class="card-foot"><span class="price">${e.price}</span>${distHtml}</span></div>${media}`;
+        card.innerHTML=`<div class="event-main"><span class="card-time">${e.time}</span><h2>${e.title}</h2>${rowsHtml}<span class="card-foot"><span class="price">${e.price}</span></span></div>${media}`;
         grid.appendChild(card);
       });
       return section;
@@ -4227,7 +4188,6 @@
       let dUrl=mUrl;
       if(mUrl&&fullAddr&&!venueCoords[e.id]){try{dUrl=window.MapHelpers?MapHelpers.mapsSearchUrl({label:fullAddr.replace(/·/g,', ')}):('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(fullAddr.replace(/·/g,', ')))}catch(_){dUrl=mUrl}}
       if(dUrl){placeEl.innerHTML='';const a=document.createElement('a');a.href=dUrl;a.target='_blank';a.rel='noopener';a.className='place-link';a.title=T('mapTitle');a.textContent=fullAddr;placeEl.appendChild(a);}else{placeEl.textContent=fullAddr;}
-      const dt=distText(e);document.getElementById('dialog-dist-box').style.display=dt?'':'none';document.getElementById('dialog-dist').textContent=dt||'';
       document.getElementById('dialog-cost').textContent=e.cost;
       const srcEl=document.getElementById('dialog-source');if(e.url){srcEl.style.display='';srcEl.href=e.url;try{setLabelText(srcEl,T('source'))}catch(_){}}else{srcEl.style.display='';srcEl.removeAttribute('href');try{setLabelText(srcEl,T('sourceTba'))}catch(_){}}
       const shareBtnEl=document.getElementById('dialog-share');if(shareBtnEl){const sl=shareBtnEl.querySelector('.share-label');if(sl)sl.textContent=T('share');shareBtnEl.classList.remove('copied');if(typeof shareResetTimer!=='undefined'&&shareResetTimer){clearTimeout(shareResetTimer);shareResetTimer=null}}
@@ -4390,27 +4350,6 @@
     }
     dialog.querySelector('.close').addEventListener('click',closeDialog);
     dialog.addEventListener('click',e=>{const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog()});
-    // —— 我的位置：使用当前位置（GPS）／清除；坐标只存访客自己浏览器的 localStorage ——
-    const addrGps=document.getElementById('my-addr-gps');
-    const addrClear=document.getElementById('my-addr-clear');
-    const locStatus=document.getElementById('my-loc-status');
-    function setLocStatus(msg,isErr){if(!locStatus)return;locStatus.textContent=msg||'';locStatus.classList.toggle('err',!!isErr)}
-    if(myLoc){
-      setLocStatus(T('savedLoc'));
-    }
-    function applyGps(){
-      if(!navigator.geolocation){setLocStatus(T('noGeo'),true);return}
-      const oldTxt=addrGps.textContent;addrGps.disabled=true;addrGps.textContent=T('locating');
-      navigator.geolocation.getCurrentPosition(function(pos){
-        addrGps.disabled=false;addrGps.textContent=oldTxt;
-        myLoc={lat:pos.coords.latitude,lng:pos.coords.longitude,label:'当前位置'};persistMyLoc();setLocStatus(T('gpsOk'));render();
-      },function(){
-        addrGps.disabled=false;addrGps.textContent=oldTxt;
-        setLocStatus(T('gpsFail'),true);
-      },{timeout:12000,maximumAge:600000});
-    }
-    if(addrGps)addrGps.addEventListener('click',applyGps);
-    if(addrClear)addrClear.addEventListener('click',()=>{myLoc=null;persistMyLoc();setLocStatus(T('cleared'));render()});
     // —— 语言切换 / Language switch ——
     function setLabelText(el,text){if(!el)return;const nodes=el.childNodes;for(let i=0;i<nodes.length;i++){if(nodes[i].nodeType===3&&nodes[i].textContent.trim()){nodes[i].textContent=text;return}}el.insertBefore(document.createTextNode(text),el.firstChild)}
     function enRangeLabel(r){if(r==='all')return T('allDates');const p=r.split('|');return fmtDate(new Date(p[0]+'T12:00:00-08:00'))+'–'+fmtDate(new Date(p[1]+'T12:00:00-08:00'))}
@@ -4433,15 +4372,9 @@
         if(LANG!=='zh'){const lbl=enRangeLabel(o.dataset.range);main.textContent=lbl;o.dataset.label=lbl+(tag?' ('+T(o.classList.contains('is-thisweek')?'thisWeek':'tgWeek')+')':'');if(tag)tag.textContent=T(o.classList.contains('is-thisweek')?'thisWeek':'tgWeek')}
         else{main.textContent=o.dataset.zhText;o.dataset.label=o.dataset.zhLabel;if(tag)tag.textContent=tag.dataset.zh}
         if(o.classList.contains('active'))timeLabel.textContent=o.dataset.label});
-      const locSec=document.querySelector('.my-loc');locSec.setAttribute('aria-label',T('myLoc'));
-      setLabelText(locSec.querySelector('.my-loc-title'),T('myLoc'));
-      document.getElementById('my-addr-gps').textContent=T('useGps');
-      document.getElementById('my-addr-clear').textContent=T('clear');
-      locSec.querySelector('.my-loc-note').textContent=T('locNote');
       document.getElementById('dialog-badge').textContent=T('badge');
       document.getElementById('dlabel-place').textContent=T('placeLabel');
       document.getElementById('dlabel-cost').textContent=T('costLabel');
-      document.getElementById('dlabel-dist').textContent=T('distLabel');
       setLabelText(document.getElementById('dialog-source'),T('source'));
       const sl2=document.querySelector('#dialog-share .share-label');if(sl2)sl2.textContent=T('share');
       document.getElementById('dialog-share').setAttribute('aria-label',T('shareAria'));
