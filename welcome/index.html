@@ -93,39 +93,43 @@
         max-width: 920px;
         padding: 40px 24px;
       }
-      /* wordmark with festive scatter: 4 crisp solid round light spots behind it (option 20) */
+      /* wordmark, option 20 exactly: extra-bold text over 4 solid round spots.
+         Geometry measured from the mock, normalized to cap height H (=0.727em
+         in Inter; cap-top sits ~0.137em below the top of a 1em line box):
+         center x as % of text width, center y / diameter in em from line-box top. */
       .wordmark {
         position: relative;
         display: inline-block;
-        margin: 0 0 22px;
-        font-size: 29px;
-        font-weight: 600;
-        letter-spacing: -0.03em;
+        margin: 0 0 34px;
+        font-size: 42px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.035em;
         color: #fff;
       }
       .wordmark-text {
         position: relative;
         z-index: 2;
-        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45), 0 0 3px rgba(0, 0, 0, 0.35);
       }
       .spot {
         position: absolute;
         z-index: 1;
         border-radius: 50%;
         pointer-events: none;
+        transform: translate(-50%, -50%);
       }
-      /* large coral pink, upper-left behind the "SD" */
-      .spot-1 { width: 92px; height: 92px; left: -48px; top: -54px;
-                background: #ff5e78; opacity: 0.95; }
-      /* medium sun yellow, upper-right */
-      .spot-2 { width: 66px; height: 66px; right: -42px; top: -46px;
-                background: #ffc93d; opacity: 0.95; }
-      /* medium sea teal, lower-right */
-      .spot-3 { width: 58px; height: 58px; right: -38px; bottom: -16px;
-                background: #2ec4b6; opacity: 0.9; }
-      /* smaller sky blue, lower-left */
-      .spot-4 { width: 44px; height: 44px; left: -36px; bottom: -14px;
-                background: #4cc9f0; opacity: 0.9; }
+      /* sun yellow: d 0.78H, center (0.02W, 0.94H) — crescent at lower-left of "S" */
+      .spot-1 { width: 0.567em; height: 0.567em; left: 2%;  top: 0.820em;
+                background: #ffc93d; }
+      /* coral pink: d 1.28H, center (0.32W, -0.14H) — dome rising above the "T" */
+      .spot-2 { width: 0.931em; height: 0.931em; left: 32%; top: 0.035em;
+                background: #ff5e78; }
+      /* sea teal: d 0.83H, center (0.67W, 1.30H) — below baseline under "th" */
+      .spot-3 { width: 0.603em; height: 0.603em; left: 67%; top: 1.082em;
+                background: #2ec4b6; }
+      /* sky blue: d 0.94H, center (0.99W, 0.08H) — half-disc behind final "r" */
+      .spot-4 { width: 0.683em; height: 0.683em; left: 99%; top: 0.195em;
+                background: #4cc9f0; }
       h1 {
         margin: 0;
         font-size: clamp(46px, 6.4vw, 96px);
@@ -178,7 +182,7 @@
         .center { padding: 64px 22px; }
       }
       @media (max-width: 560px) {
-        .wordmark { font-size: 25px; margin-bottom: 18px; }
+        .wordmark { font-size: 34px; margin-bottom: 28px; }
         .sub { margin-top: 22px; }
         .cta { margin-top: 30px; padding: 15px 28px; font-size: 16px; }
       }
