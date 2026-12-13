@@ -93,7 +93,7 @@
         max-width: 920px;
         padding: 40px 24px;
       }
-      /* wordmark with colorful bokeh light spots cast behind it (option 14, as light) */
+      /* wordmark with festive scatter: 4 crisp solid round light spots behind it (option 20) */
       .wordmark {
         position: relative;
         display: inline-block;
@@ -106,39 +106,26 @@
       .wordmark-text {
         position: relative;
         z-index: 2;
-        text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55), 0 0 3px rgba(0, 0, 0, 0.35);
+        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45), 0 0 3px rgba(0, 0, 0, 0.35);
       }
-      .bokeh {
+      .spot {
         position: absolute;
         z-index: 1;
         border-radius: 50%;
         pointer-events: none;
-        filter: blur(10px);
       }
-      .bokeh-1  { width: 116px; height: 116px; left: -58px;  top: -60px; opacity: 0.62;
-                  background: radial-gradient(circle, #ffc93d 0%, rgba(255, 201, 61, 0) 68%); }
-      .bokeh-2  { width: 88px;  height: 88px;  left: 16px;   top: -44px; opacity: 0.58;
-                  background: radial-gradient(circle, #ff8c42 0%, rgba(255, 140, 66, 0) 68%); }
-      .bokeh-3  { width: 100px; height: 100px; right: -52px; top: -54px; opacity: 0.6;
-                  background: radial-gradient(circle, #ff5e78 0%, rgba(255, 94, 120, 0) 68%); }
-      .bokeh-4  { width: 76px;  height: 76px;  left: 58px;   top: -30px; opacity: 0.5;
-                  background: radial-gradient(circle, #2ec4b6 0%, rgba(46, 196, 182, 0) 68%); }
-      .bokeh-5  { width: 68px;  height: 68px;  left: 116px;  top: -36px; opacity: 0.52;
-                  background: radial-gradient(circle, #4cc9f0 0%, rgba(76, 201, 240, 0) 68%); }
-      .bokeh-6  { width: 50px;  height: 50px;  left: -20px;  top: -2px; opacity: 0.72;
-                  background: radial-gradient(circle, #ffc93d 0%, rgba(255, 201, 61, 0) 68%); }
-      .bokeh-7  { width: 58px;  height: 58px;  left: 42px;   top: -10px; opacity: 0.58;
-                  background: radial-gradient(circle, #ff5e78 0%, rgba(255, 94, 120, 0) 68%); }
-      .bokeh-8  { width: 46px;  height: 46px;  right: 4px;   top: -4px; opacity: 0.64;
-                  background: radial-gradient(circle, #2ec4b6 0%, rgba(46, 196, 182, 0) 68%); }
-      .bokeh-9  { width: 40px;  height: 40px;  left: 94px;   top: 4px; opacity: 0.7;
-                  background: radial-gradient(circle, #ff8c42 0%, rgba(255, 140, 66, 0) 68%); }
-      .bokeh-10 { width: 54px;  height: 54px;  left: 140px;  top: -12px; opacity: 0.5;
-                  background: radial-gradient(circle, #4cc9f0 0%, rgba(76, 201, 240, 0) 68%); }
-      .bokeh-11 { width: 36px;  height: 36px;  left: 76px;   top: -20px; opacity: 0.8;
-                  background: radial-gradient(circle, #ffc93d 0%, rgba(255, 201, 61, 0) 68%); }
-      .bokeh-12 { width: 36px;  height: 36px;  left: -38px;  top: -18px; opacity: 0.64;
-                  background: radial-gradient(circle, #ff5e78 0%, rgba(255, 94, 120, 0) 68%); }
+      /* large coral pink, upper-left behind the "SD" */
+      .spot-1 { width: 92px; height: 92px; left: -48px; top: -54px;
+                background: #ff5e78; opacity: 0.95; }
+      /* medium sun yellow, upper-right */
+      .spot-2 { width: 66px; height: 66px; right: -42px; top: -46px;
+                background: #ffc93d; opacity: 0.95; }
+      /* medium sea teal, lower-right */
+      .spot-3 { width: 58px; height: 58px; right: -38px; bottom: -16px;
+                background: #2ec4b6; opacity: 0.9; }
+      /* smaller sky blue, lower-left */
+      .spot-4 { width: 44px; height: 44px; left: -36px; bottom: -14px;
+                background: #4cc9f0; opacity: 0.9; }
       h1 {
         margin: 0;
         font-size: clamp(46px, 6.4vw, 96px);
@@ -261,7 +248,7 @@
 
       <!-- Center -->
       <div class="center">
-        <p class="wordmark"><span class="bokeh bokeh-1" aria-hidden="true"></span><span class="bokeh bokeh-2" aria-hidden="true"></span><span class="bokeh bokeh-3" aria-hidden="true"></span><span class="bokeh bokeh-4" aria-hidden="true"></span><span class="bokeh bokeh-5" aria-hidden="true"></span><span class="bokeh bokeh-6" aria-hidden="true"></span><span class="bokeh bokeh-7" aria-hidden="true"></span><span class="bokeh bokeh-8" aria-hidden="true"></span><span class="bokeh bokeh-9" aria-hidden="true"></span><span class="bokeh bokeh-10" aria-hidden="true"></span><span class="bokeh bokeh-11" aria-hidden="true"></span><span class="bokeh bokeh-12" aria-hidden="true"></span><span class="wordmark-text">SDTogether</span></p>
+        <p class="wordmark"><span class="spot spot-1" aria-hidden="true"></span><span class="spot spot-2" aria-hidden="true"></span><span class="spot spot-3" aria-hidden="true"></span><span class="spot spot-4" aria-hidden="true"></span><span class="wordmark-text">SDTogether</span></p>
         <h1>Make your<br />memories<br /><span class="grad">start here</span></h1>
         <p class="sub">From storytimes to holiday train rides and parade nights, SDTogether makes every family outing in San Diego feel effortless.</p>
         <div>
