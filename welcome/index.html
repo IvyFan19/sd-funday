@@ -146,20 +146,6 @@
       }
       .cta:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(255, 255, 255, 0.2); }
       .cta:active { transform: translateY(0); }
-      .discover {
-        display: inline-block;
-        margin-top: 20px;
-        padding: 8px 10px;
-        min-height: 36px;
-        color: #9a9a9a;
-        font-size: 16px;
-        font-weight: 500;
-        text-decoration: none;
-        transition: color 0.2s ease;
-      }
-      .discover:hover { color: #fff; }
-      .discover .arrow { display: inline-block; transition: transform 0.2s ease; }
-      .discover:hover .arrow { transform: translateX(4px); }
 
       /* ---------- small screens: same arrangement, scaled; a few edge cards hidden ---------- */
       @media (max-width: 900px) {
@@ -181,7 +167,7 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .cta, .discover .arrow { transition: none; }
+        .cta { transition: none; }
       }
     </style>
   <meta property="og:title" content="SDTogether — Make memories start here"><meta property="og:description" content="Every kid-friendly event in San Diego, in one place. Free and paid family activities, updated daily."><meta property="og:image" content="https://www.sdtogether.com/assets/img-b1777a138c524b13.webp"><meta property="og:url" content="https://www.sdtogether.com/welcome/"><meta property="og:type" content="website"></head>
@@ -250,9 +236,6 @@
         <p class="sub">From storytimes to holiday train rides and parade nights, SDTogether makes every family outing in San Diego feel effortless.</p>
         <div>
           <a class="cta" href="https://www.sdtogether.com">Explore This Week&rsquo;s Events</a>
-        </div>
-        <div>
-          <a class="discover" href="https://www.sdtogether.com">Discover Free Events <span class="arrow">→</span></a>
         </div>
       </div>
     </main>
