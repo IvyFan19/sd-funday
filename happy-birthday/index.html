@@ -105,16 +105,16 @@ footer p{margin:0 0 6px;max-width:44em}footer a{color:inherit}
 <section class="in" id="pick" aria-live="polite" hidden></section>
 <nav><div class="in"><input class="f" type="search" id="q" placeholder="搜店名或东西，比如 冰淇淋、Starbucks" aria-label="搜索">
 <div class="chips" id="cats"></div></div></nav>
-<main class="in"><div class="chips" id="flags"></div><div class="sum"><b id="count"></b><span class="row"><select id="rad" aria-label="范围"><option value="3">3 英里内</option><option value="10">10 英里内</option><option value="25">25 英里内</option></select><select id="sort" aria-label="排序"><option value="best">送得最好的在前</option><option value="near">最近的在前</option><option value="name">按店名</option></select></span></div>
+<main class="in"><div class="chips" id="flags"></div><div class="sum"><b id="count"></b><span class="row"><select id="rad" aria-label="范围"><option value="3">3 英里内</option><option value="5">5 英里内</option><option value="10">10 英里内</option><option value="25">25 英里内</option></select><select id="sort" aria-label="排序"><option value="best">送得最好的在前</option><option value="near">最近的在前</option><option value="name">按店名</option></select></span></div>
 <div class="list" id="list"></div>
 <details class="more" id="far"><summary></summary><div class="list"></div></details>
 <details class="more none" id="none"><summary>查过，官网没有生日福利的店</summary><ul></ul></details></main>
 <footer><div class="in">
 <h2>这份名单</h2><p>查了 118 家美国连锁店，110 家列在上面，其中 64 家的福利在商家自己的网页上写明了。其余的每条都标出了官网没说清的地方。2026 年 12 月 26 日查，有些官网页面读到的是近期存档。商家随时会改，去之前在 App 里再看一眼。</p>
 <p>只有连锁店。单家的本地小店没有收，过生日时可以直接问店员。加盟店、机场店和超市里的店中店可能不参加。</p>
-<h2>你的位置和生日</h2><p id="priv">你点了按钮、手机也允许以后，才会读定位；允许过的，下次打开会直接显示。这个网站自己不收也不存你的位置。为了找门店，会把你周围的大致范围（精确到约 1 公里）发给 Private.coffee 的 OpenStreetMap 查询服务；地图图片来自 OpenFreeMap，它会知道你在看哪一片；邮编在这个网页里就能查，输入城市名才会发给 OpenStreetMap 的地名查询。</p>
+<h2>你的位置和生日</h2><p id="priv">你点了按钮、手机也允许以后，才会读定位；允许过的，下次打开会直接显示。这个网站自己不收也不存你的位置。地图和 5 英里内的门店来自 OpenFreeMap，它会知道你在看哪一片；只有选 10 或 25 英里时，才会把你周围的大致范围（精确到约 1 公里）发给 Private.coffee 的 OpenStreetMap 查询服务；邮编在这个网页里就能查，输入城市名才会发给 OpenStreetMap 的地名查询。</p>
 <p>生日、注册标记、上次查的大致地点和门店只存在这个浏览器里。<button type="button" class="go dark" id="wipe" style="margin-top:8px">清除这些记录</button></p>
-<p id="osm">门店数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>，地图来自 <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>。新开或关掉的店可能没更新。</p>
+<p id="osm">门店数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>，地图来自 <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>。新开或关掉的店可能没更新。</p>
 </div></footer>
 <script>{
 const DATA=[
@@ -236,7 +236,7 @@ const FLAGS={nosign:'不用注册',nobuy:'没提要消费',off:'官网写明了'
 const KEY='bday-perks-2',BASE='/happy-birthday/';
 // A page shown inside Claude can neither read location nor reach the map service.
 let boxed=!!window.claude||/claude/.test(location.hostname);try{boxed=boxed||window.top!==window.self}catch{boxed=true}
-let S={cat:'all',flags:[],q:'',sort:'best',rad:'10',bm:'',bd:'',mine:[],place:null,near:null};
+let S={cat:'all',flags:[],q:'',sort:'best',rad:'5',bm:'',bd:'',mine:[],place:null,near:null};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 if(boxed||(S.near&&Date.now()-S.near.at>3*864e5)){S.near=null;S.place=null}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -262,12 +262,38 @@ function plan(x){
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const BY={};DATA.forEach(x=>(x.m||[]).forEach(n=>(BY[norm(n)]??=[]).includes(x.id)||BY[norm(n)].push(x.id)));
 const miles=(a,b,c,d)=>{const r=Math.PI/180,h=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 7917.5*Math.asin(Math.sqrt(h))};
+/* Nearby stores come from the map's own tiles, which carry every named shop. Overpass, a busy volunteer service, is only asked for what lies further out. */
+const NEAR=5,TJ='https://tiles.openfreemap.org/planet';let tileUrl=null;const tileCache=new Map();
+function pois(buf,z,x,y){ // reads the poi layer of a vector tile
+  const b=new Uint8Array(buf),T=new TextDecoder(),out=[];
+  const vi=o=>{let r=0,m=1,c;do{c=b[o.p++];r+=(c&127)*m;m*=128}while(c&128);return r};
+  const walk=(p,end,f)=>{const o={p};while(o.p<end){const k=vi(o),w=k&7;if(w===2){const n=vi(o),q=o.p;o.p+=n;f(k>>3,q,o.p)}else if(w===0)f(k>>3,vi(o));else o.p+=w===1?8:4}};
+  const nums=(p,end)=>{const o={p},r=[];while(o.p<end)r.push(vi(o));return r},zz=n=>n%2?-(n+1)/2:n/2;
+  walk(0,b.length,(f,p,e)=>{if(f!==3)return;let name='',ext=4096;const keys=[],vals=[],fs=[];
+    walk(p,e,(g,q,r)=>{if(g===1)name=T.decode(b.subarray(q,r));else if(g===5)ext=q;else if(name&&name!=='poi')return;
+      else if(g===2)fs.push([q,r]);else if(g===3)keys.push(T.decode(b.subarray(q,r)));else if(g===4){let v='';walk(q,r,(h,c,d)=>{if(h===1)v=T.decode(b.subarray(c,d))});vals.push(v)}});
+    if(name!=='poi')return;
+    for(const[q,r]of fs){let tg=[],ge=[];walk(q,r,(g,c,d)=>{if(g===2)tg=nums(c,d);else if(g===4)ge=nums(c,d)});
+      const t={};for(let i=0;i<tg.length;i+=2)t[keys[tg[i]]]=vals[tg[i+1]];
+      if(!t.name||/^(railway|bus|parking|fuel|atm|aerialway|harbor|entrance)$/.test(t.class||''))continue;
+      const n=2**z,X=(x+zz(ge[1])/ext)/n,Y=(y+zz(ge[2])/ext)/n;
+      out.push({lat:Math.atan(Math.sinh(Math.PI*(1-2*Y)))*180/Math.PI,lon:X*360-180,tags:{name:t.name,shop:t.class||'yes',amenity:t.subclass}})}});
+  return out}
+async function nearby(lat,lng,rad){
+  tileUrl??=(await get(TJ,{},15000)).tiles[0];
+  const z=14,n=2**z,fx=(lng+180)/360*n,r=lat*Math.PI/180,fy=(1-Math.asinh(Math.tan(r))/Math.PI)/2*n,w=24901*Math.cos(r)/n,k=rad/w,L=[];
+  for(let x=Math.floor(fx-k);x<=fx+k;x++)for(let y=Math.floor(fy-k);y<=fy+k;y++){const dx=Math.max(x-fx,0,fx-x-1),dy=Math.max(y-fy,0,fy-y-1),d=Math.hypot(dx,dy);if(d<=k)L.push([d,(x+n)%n,y])}
+  L.sort((a,b)=>a[0]-b[0]);const els=[];let bad=0,i=0;
+  const one=async()=>{while(i<L.length){const[,x,y]=L[i++],id=x+'/'+y;
+    try{let t=tileCache.get(id);if(!t){t=pois(await get(tileUrl.replace('{z}',z).replace('{x}',x).replace('{y}',y),{},15000,'arrayBuffer'),z,x,y).filter(e=>BY[norm(e.tags.name)]);tileCache.set(id,t)}els.push(...t)}
+    catch(e){if(e.message!=='404'&&++bad>4)throw e}}};
+  await Promise.all(Array.from({length:8},one));return els}
 function query(lat,lng,rad){
   const la=Math.round(lat*100)/100,ln=Math.round(lng*100)/100,p=rad+.7,dy=p/69,dx=p/(69.17*Math.cos(la*Math.PI/180));
   // Overpass refuses a pattern much over 1,000 characters, so the names go in several shorter ones.
-  const names=[...new Set(DATA.flatMap(x=>x.m||[]).map(n=>n.replace(/['’]/g,'.?').replace(/[^A-Za-z0-9 .?]/g,'.').toLowerCase()))],rx=[''];
+  const names=[...new Set(DATA.flatMap(x=>x.m||[]).map(n=>n.replace(/[^A-Za-z0-9 ]/g,'.')))],rx=[''];
   for(const n of names){const l=rx.length-1;if(rx[l].length+n.length>850)rx.push(n);else rx[l]+=(rx[l]&&'|')+n}
-  return`[out:json][timeout:25][bbox:${[la-dy,ln-dx,la+dy,ln+dx].map(v=>v.toFixed(4))}];(${rx.map(r=>`nwr["brand"~"^(${r})$",i];nwr["name"~"^(${r})$",i][!"brand"];`).join('')});out center 3000;`}
+  return`[out:json][timeout:20][maxsize:67108864][bbox:${[la-dy,ln-dx,la+dy,ln+dx].map(v=>v.toFixed(4))}];(${rx.map(r=>`nwr["brand"~"^(${r})$"];`).join('')});out center 3000;`}
 const NOT=/^(atm|charging_station|parking|fuel|vending_machine|parcel_locker|bench|bicycle_parking)$/;
 function sortOut(els,lat,lng,rad){
   const by={};
@@ -281,25 +307,28 @@ function sortOut(els,lat,lng,rad){
   const out={};for(const id in by)out[id]=by[id].sort((p,q)=>p.d-q.d).slice(0,60).map(o=>[+o.la.toFixed(5),+o.ln.toFixed(5),o.a]);
   return out}
 let run=0;
-async function get(url,opt={},ms=32000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function get(url,opt={},ms=32000,as='json'){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw Error(r.status);return await r[as]()}finally{clearTimeout(t)}}
 /* here: the live position, kept in memory only. S.place: a rounded centre of the last search. mode: whose distances we show. */
 let here=null,mode=S.place?.me===false?'place':'me',dist={};
 const origin=()=>mode==='me'&&here?here:S.place;
 function measure(){dist={};const o=origin();if(!S.near||!o)return;
   for(const id in S.near.by){const L=S.near.by[id].map(([la,ln,a])=>({la,ln,a,d:miles(o.lat,o.lng,la,ln)})).filter(b=>b.d<=+S.rad+1).sort((p,q)=>p.d-q.d);if(L.length)dist[id]=L}}
-const told=label=>{const n=Object.keys(dist).length,o=origin(),us=o&&o.lat>18&&o.lat<72&&o.lng<-65;
-  say(n?`${label}周围 ${S.rad} 英里有 ${n} 家店过生日有福利。`+(us?'':'名单按美国门店的规则整理，别的国家可能不一样。'):`${label}周围 ${S.rad} 英里没查到名单里的店，换个大一点的范围试试。`)};
+const told=label=>{const n=Object.keys(dist).length,o=origin(),r=S.near?.got||S.rad,us=o&&o.lat>18&&o.lat<72&&o.lng<-65;
+  say(n?`${label}周围 ${r} 英里有 ${n} 家店过生日有福利。`+(us?'':'名单按美国门店的规则整理，别的国家可能不一样。'):`${label}周围 ${r} 英里没查到名单里的店，换个大一点的范围试试。`)};
 async function find(lat,lng,label,me,quiet){
   const id=++run,rad=+S.rad;mode=me?'me':'place';if(!quiet){busy(true);say(`正在查${label}周围 ${rad} 英里的门店…`)}
   $('area').hidden=true;asked=Date.now();
+  const put=(els,got,note='')=>{
+    S.place=me?{lat:+lat.toFixed(2),lng:+lng.toFixed(2),label,me}:{lat,lng,label,me};S.near={at:Date.now(),rad,got,by:sortOut(els,lat,lng,got)};if(!quiet)S.sort='near';
+    measure();told(label);if(note)say($('say').textContent+note);save();sync();draw()};
   try{
-    const j=await get('https://overpass.private.coffee/api/interpreter',{method:'POST',body:new URLSearchParams({data:query(lat,lng,rad)})});
-    if(id!==run)return;
-    if(j.remark&&!j.elements?.length)throw Error('remark');
-    S.place={lat:+lat.toFixed(2),lng:+lng.toFixed(2),label,me};S.near={at:Date.now(),rad,by:sortOut(j.elements,lat,lng,rad)};if(!quiet)S.sort='near';
-    if(!me)S.place.lat=lat,S.place.lng=lng;
-    measure();told(label);save();
-  }catch(e){if(id!==run)return;if(!quiet)say(`门店查询服务这会儿没有回应${/^\d+$/.test(e.message)?`（${e.message}）`:''}。名单照样能看，每家点开有地图按钮；也可以过一会儿再查。`)}
+    const els=await nearby(lat,lng,Math.min(rad,NEAR));if(id!==run)return;
+    put(els,Math.min(rad,NEAR),rad>NEAR?`${NEAR} 英里外的还在查…`:'');busy(false);
+    if(rad>NEAR){let j;
+      try{j=await get('https://overpass.private.coffee/api/interpreter',{method:'POST',body:new URLSearchParams({data:query(lat,lng,rad)})});if(j.remark&&!j.elements?.length)throw 0}catch{j=null}
+      if(id!==run)return;
+      if(j)put([...j.elements,...els],rad);else put(els,NEAR,`更远的门店查询服务现在太忙，过一会儿再试。`)}
+  }catch(e){if(id!==run)return;if(!quiet)say(`门店数据这会儿没有加载出来${/^\d+$/.test(e.message)?`（${e.message}）`:''}。名单照样能看，每家点开有地图按钮；也可以过一会儿再查。`)}
   finally{if(id===run){busy(false);sync();draw()}}}
 let asked=0;
 const busy=b=>{$('loc').disabled=$('pgo').disabled=b},say=t=>{$('say').textContent=t};
