@@ -264,8 +264,10 @@ const BY={};DATA.forEach(x=>(x.m||[]).forEach(n=>(BY[norm(n)]??=[]).includes(x.i
 const miles=(a,b,c,d)=>{const r=Math.PI/180,h=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 7917.5*Math.asin(Math.sqrt(h))};
 function query(lat,lng,rad){
   const la=Math.round(lat*100)/100,ln=Math.round(lng*100)/100,p=rad+.7,dy=p/69,dx=p/(69.17*Math.cos(la*Math.PI/180));
-  const rx=[...new Set(DATA.flatMap(x=>x.m||[]).map(n=>n.replace(/['’]/g,'.?').replace(/[^A-Za-z0-9 .?]/g,'.')))].join('|');
-  return`[out:json][timeout:25][bbox:${[la-dy,ln-dx,la+dy,ln+dx].map(v=>v.toFixed(4))}];(nwr["brand"~"^(${rx})$",i];nwr["name"~"^(${rx})$",i][!"brand"];);out center 3000;`}
+  // Overpass refuses a pattern much over 1,000 characters, so the names go in several shorter ones.
+  const names=[...new Set(DATA.flatMap(x=>x.m||[]).map(n=>n.replace(/['’]/g,'.?').replace(/[^A-Za-z0-9 .?]/g,'.').toLowerCase()))],rx=[''];
+  for(const n of names){const l=rx.length-1;if(rx[l].length+n.length>850)rx.push(n);else rx[l]+=(rx[l]&&'|')+n}
+  return`[out:json][timeout:25][bbox:${[la-dy,ln-dx,la+dy,ln+dx].map(v=>v.toFixed(4))}];(${rx.map(r=>`nwr["brand"~"^(${r})$",i];nwr["name"~"^(${r})$",i][!"brand"];`).join('')});out center 3000;`}
 const NOT=/^(atm|charging_station|parking|fuel|vending_machine|parcel_locker|bench|bicycle_parking)$/;
 function sortOut(els,lat,lng,rad){
   const by={};
@@ -297,7 +299,7 @@ async function find(lat,lng,label,me,quiet){
     S.place={lat:+lat.toFixed(2),lng:+lng.toFixed(2),label,me};S.near={at:Date.now(),rad,by:sortOut(j.elements,lat,lng,rad)};if(!quiet)S.sort='near';
     if(!me)S.place.lat=lat,S.place.lng=lng;
     measure();told(label);save();
-  }catch(e){if(id!==run)return;if(!quiet)say('门店查询服务这会儿没有回应。名单照样能看，每家点开有地图按钮；也可以过一会儿再查。')}
+  }catch(e){if(id!==run)return;if(!quiet)say(`门店查询服务这会儿没有回应${/^\d+$/.test(e.message)?`（${e.message}）`:''}。名单照样能看，每家点开有地图按钮；也可以过一会儿再查。`)}
   finally{if(id===run){busy(false);sync();draw()}}}
 let asked=0;
 const busy=b=>{$('loc').disabled=$('pgo').disabled=b},say=t=>{$('say').textContent=t};
@@ -348,7 +350,7 @@ function showMap(c){
           else pickPin(f.properties.id,f.properties.i)});
         pins()});
       dot();
-    }catch{$('mapbox').hidden=true;loading=null;map=null}})()}
+    }catch{$('mapbox').hidden=true;$('nomap').hidden=false;loading=null;map=null}})()}
 const center=c=>map?.easeTo({center:[c.lng,c.lat],zoom:Math.max(map.getZoom(),12)});
 function dot(){if(!map||!here)return;
   if(!dotM){const e=document.createElement('div');e.className='dot';e.setAttribute('aria-label','你在这里');dotM=new maplibregl.Marker({element:e})}
