@@ -112,7 +112,7 @@ footer p{margin:0 0 6px;max-width:44em}footer a{color:inherit}
 <footer><div class="in">
 <h2>这份名单</h2><p>查了 118 家美国连锁店，110 家列在上面，其中 64 家的福利在商家自己的网页上写明了。其余的每条都标出了官网没说清的地方。2026 年 12 月 26 日查，有些官网页面读到的是近期存档。商家随时会改，去之前在 App 里再看一眼。</p>
 <p>只有连锁店。单家的本地小店没有收，过生日时可以直接问店员。加盟店、机场店和超市里的店中店可能不参加。</p>
-<h2>你的位置和生日</h2><p id="priv">你点了按钮、手机也允许以后，才会读定位；允许过的，下次打开会直接显示。这个网站自己不收也不存你的位置。为了找门店，会把你周围的大致范围（精确到约 1 公里）发给 Private.coffee 的 OpenStreetMap 查询服务；地图图片来自 OpenFreeMap，它会知道你在看哪一片；你输入的邮编或城市会发给 OpenStreetMap 的地名查询。</p>
+<h2>你的位置和生日</h2><p id="priv">你点了按钮、手机也允许以后，才会读定位；允许过的，下次打开会直接显示。这个网站自己不收也不存你的位置。为了找门店，会把你周围的大致范围（精确到约 1 公里）发给 Private.coffee 的 OpenStreetMap 查询服务；地图图片来自 OpenFreeMap，它会知道你在看哪一片；邮编在这个网页里就能查，输入城市名才会发给 OpenStreetMap 的地名查询。</p>
 <p>生日、注册标记、上次查的大致地点和门店只存在这个浏览器里。<button type="button" class="go dark" id="wipe" style="margin-top:8px">清除这些记录</button></p>
 <p id="osm">门店数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>，地图来自 <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>。新开或关掉的店可能没更新。</p>
 </div></footer>
@@ -363,13 +363,15 @@ function pickPin(id,i){const b=dist[id]?.[i];picked={id,b};open.add('pick:'+id);
 function drawPick(){const x=picked&&DATA.find(d=>d.id===picked.id);$('pick').hidden=!x;if(!x)return;
   $('pick').innerHTML=`<button type="button" class="shut" id="shut">关掉</button><div class="list">${card(x,picked.b)}</div>`}
 
+let zips=null;
 $('pf').onsubmit=async e=>{e.preventDefault();const v=$('place').value.trim();if(!v){say('先输入邮编或城市。');return}
   busy(true);say('正在找这个地方…');
-  try{const zip=/^\d{5}$/.test(v),u=new URLSearchParams({format:'jsonv2',limit:1,countrycodes:'us',...(zip?{postalcode:v}:{q:v})});
-    const[r]=await get('https://nominatim.openstreetmap.org/search?'+u,{},15000);
+  try{let r;
+    if(/^\d{5}$/.test(v)){const p=(zips??=await get(BASE+'zips.json'))[v];r=p&&{lat:p[0],lon:p[1]}}
+    else[r]=await get('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({format:'jsonv2',limit:1,countrycodes:'us',q:v}),{},15000);
     if(!r){busy(false);return say(`没找到“${v}”，换成五位邮编或“城市, 州”试试。`)}
     follow=false;const c={lat:+r.lat,lng:+r.lon};showMap(c);center(c);find(c.lat,c.lng,' '+v+' ',false)}
-  catch{busy(false);say('地名查询服务这会儿没有回应，过一会儿再试。')}};
+  catch{busy(false);say('地名查询服务这会儿没有回应。换成五位邮编就能查。')}};
 
 /* list */
 const apple=/iP(hone|ad|od)|Mac/.test(navigator.userAgent);
