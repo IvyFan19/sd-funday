@@ -338,13 +338,16 @@
       .title-block{display:contents}
       .top-side{align-items:flex-end}
       .coverage-line{grid-column:1/-1;font-size:12px;margin-top:2px}
-      /* 手机端分类 tag：5 列 × 2 行网格全部可见，不横滑；卡片紧凑竖排（图标上居中、名字下可换行） */
-      .cat-tags{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:4px}
-      .cat-tag{flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:54px;padding:7px 3px 6px;border-radius:12px;text-align:center}
-      .cat-tag>svg:not(.cat-check){width:18px;height:18px}
-      .cat-tag-txt{align-items:center;width:100%}
-      .cat-tag-name{font-size:11.5px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
-      .cat-tag .cat-check{top:5px;bottom:auto;inset-inline-end:5px;width:11px;height:11px}
+      /* 手机端分类 tag：长条 pill（左边彩色图标、右边分类名）单行横向排列，
+         可左右滑动；整行向两侧出血到屏幕边缘、首尾 pill 仍对齐页面边距，
+         右缘露出下一颗 pill 暗示可滑。隐藏滚动条；RTL 下 flex 自动镜像。 */
+      .cat-tags{display:flex;flex-wrap:nowrap;gap:8px;margin:0 -10px 2px;padding:3px 10px 5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-padding-inline:10px}
+      .cat-tags::-webkit-scrollbar{display:none}
+      .cat-tag{flex:0 0 auto;flex-direction:row;align-items:center;gap:7px;height:38px;min-height:38px;padding:0 14px;border-radius:999px;text-align:start;white-space:nowrap}
+      .cat-tag>svg:not(.cat-check){width:16px;height:16px}
+      .cat-tag-txt{flex:0 0 auto;width:auto}
+      .cat-tag-name{font-size:13.5px;line-height:1.2;white-space:nowrap;overflow-wrap:normal}
+      .cat-tag .cat-check{top:4px;bottom:auto;inset-inline-end:6px;width:11px;height:11px}
       .tabs-wrap{padding:8px 0;flex-wrap:wrap}
       .tabs{display:none}
       .fee-filter{display:block}
