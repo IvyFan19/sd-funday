@@ -154,6 +154,8 @@
     .search-clear:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
     /* —— 分类 tag 小卡（仿 Luma Browse by Category，缩小版）：只显示彩色线条图标 + 分类名 —— */
     .cat-tags{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 6px}
+    /* 手机端两行分组容器；桌面端 display:contents，按钮直接进上面的网格，布局不变 */
+    .cat-row{display:contents}
     @media(min-width:1024px){.cat-tags{width:calc(100% - clamp(320px,30vw,380px) - clamp(28px,3vw,40px))}}
     .cat-tag{position:relative;display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 11px;background:var(--surface);border:1px solid var(--line);border-radius:13px;cursor:pointer;text-align:start;color:var(--ink)}
     .cat-tag:hover{background:#242427}
@@ -338,11 +340,13 @@
       .title-block{display:contents}
       .top-side{align-items:flex-end}
       .coverage-line{grid-column:1/-1;font-size:12px;margin-top:2px}
-      /* 手机端分类 tag：长条 pill（左边彩色图标、右边分类名）单行横向排列，
-         可左右滑动；整行向两侧出血到屏幕边缘、首尾 pill 仍对齐页面边距，
-         右缘露出下一颗 pill 暗示可滑。隐藏滚动条；RTL 下 flex 自动镜像。 */
-      .cat-tags{display:flex;flex-wrap:nowrap;gap:8px;margin:0 -10px 2px;padding:3px 10px 5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-padding-inline:10px}
+      /* 手机端分类 tag：长条 pill（左边彩色图标、右边分类名）分两行
+         （第一行 5 个、第二行 4 个），两行在同一个横向滚动容器里一起滑动，
+         一次能看到两行；整块向两侧出血到屏幕边缘、首尾 pill 仍对齐页面边距，
+         边缘露出下一颗 pill 暗示可滑。隐藏滚动条；RTL 下 flex 自动镜像。 */
+      .cat-tags{display:flex;flex-direction:column;gap:8px;margin:0 -10px 2px;padding:3px 0 5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-padding-inline:10px}
       .cat-tags::-webkit-scrollbar{display:none}
+      .cat-row{display:flex;flex-wrap:nowrap;gap:8px;width:max-content;padding-inline:10px}
       .cat-tag{flex:0 0 auto;flex-direction:row;align-items:center;gap:7px;height:38px;min-height:38px;padding:0 14px;border-radius:999px;text-align:start;white-space:nowrap}
       .cat-tag>svg:not(.cat-check){width:16px;height:16px}
       .cat-tag-txt{flex:0 0 auto;width:auto}
@@ -5389,13 +5393,17 @@
     const catCounted={};
     derivedEvents().forEach(e=>{if(catCounted[e.id])return;catCounted[e.id]=1;catCounts.all++;(catMatchById[e.id]||[]).forEach(id=>catCounts[id]++)});
     const catTagsEl=document.getElementById('cat-tags');
-    if(catTagsEl)CATEGORIES.filter(c=>catCounts[c.id]>0).forEach(c=>{
+    // 手机端两行：前 5 个第一行、其余第二行（顺序不变）；桌面端行容器
+    // display:contents，按钮仍直接排进网格。
+    const catRows=[];
+    if(catTagsEl)for(let i=0;i<2;i++){const r=document.createElement('div');r.className='cat-row';catTagsEl.appendChild(r);catRows.push(r)}
+    if(catTagsEl)CATEGORIES.filter(c=>catCounts[c.id]>0).forEach((c,idx)=>{
       const b=document.createElement('button');
       b.type='button';b.className='cat-tag';b.dataset.cat=c.id;b.setAttribute('aria-pressed','false');
       b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:'+c.color+'">'+c.icon+'</svg>'
         +'<span class="cat-tag-txt"><span class="cat-tag-name"></span></span>'
         +'<svg class="cat-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-      catTagsEl.appendChild(b);
+      catRows[idx<5?0:1].appendChild(b);
     });
     function paintCats(){
       if(!catTagsEl)return;
