@@ -101,6 +101,7 @@
   <meta name="twitter:title" id="tw-title" content="SDTogether — San Diego 亲子活动" />
   <meta name="twitter:description" id="tw-desc" content="San Diego 亲子活动日历：2027 年 1 月 1 日—2027 年 2 月 8 日，圣地亚哥亲子活动、免费活动与周末去处。" />
   <meta name="twitter:image" id="tw-image" content="https://www.sdtogether.com/assets/fallback.webp" />
+  <link rel="stylesheet" href="assets/leaflet.min.css" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap');
     :root{
@@ -113,7 +114,13 @@
       --hl-bg:#ffd60a;--hl-text:#211a00;--hl-soft:rgba(255,214,10,.13);--hl-border:rgba(255,214,10,.42);
       --shadow:0 18px 42px rgba(0,0,0,.45);--radius:18px;
     }
-    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans SC","DM Sans",sans-serif;line-height:1.5;overflow-x:clip}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    /* 点按／鼠标点击不显示黄色焦点框（详情面板 » 按钮等）；只有键盘 Tab
+       导航时才显示低调的浅色焦点环。data-input 由主脚本按最近一次输入
+       方式切换，因为 showModal 自动聚焦关闭按钮时个别 WebView 会误判
+       为 :focus-visible。 */
+    :focus:not(:focus-visible){outline:none}
+    html[data-input="pointer"] :focus{outline:none!important} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans SC","DM Sans",sans-serif;line-height:1.5;overflow-x:clip}
     button,a{font:inherit} button{color:inherit} a{color:inherit}.shell{width:min(1180px,calc(100% - 48px));margin:auto;padding:26px 0 64px}
     /* —— 顶部：大标题 + 覆盖范围小字 + 右侧控件（搜索图标、语言） —— */
     .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:18px}
@@ -127,7 +134,7 @@
     .lang-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;min-height:42px;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;line-height:1.2;box-shadow:0 2px 10px rgba(0,0,0,.25)}
     .lang-btn .chev{transition:transform .16s ease;opacity:.72;flex:0 0 auto}
     .lang-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
-    .lang-btn:focus-visible,.lang-option:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .lang-btn:focus-visible,.lang-option:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:2px}
     .lang-menu{position:absolute;inset-inline-end:0;top:calc(100% + 8px);min-width:200px;max-width:calc(100vw - 20px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:40}
     .lang-menu[hidden]{display:none}
     .lang-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:transparent;border-radius:9px;padding:10px 12px;cursor:pointer;font-weight:600;text-align:start;white-space:nowrap;color:var(--ink)}
@@ -143,7 +150,7 @@
     .search-box:focus-within{border-color:#4c4c54}
     .search-toggle{flex:0 0 auto;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--ink);cursor:pointer;border-radius:11px}
     .search-wrap:not(.open) .search-toggle:hover{background:var(--surface-2)}
-    .search-toggle:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+    .search-toggle:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:-3px}
     .search-input{flex:1 1 auto;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:9px 0;outline:none;-webkit-appearance:none;appearance:none;opacity:0;visibility:hidden;transition:opacity .16s ease .08s,visibility 0s linear .24s}
     .search-wrap.open .search-input{opacity:1;visibility:visible;transition:opacity .16s ease .08s}
     .search-input::placeholder{color:var(--faint);font-weight:500}
@@ -151,7 +158,7 @@
     .search-wrap.open .search-clear{opacity:1;visibility:visible;transition:opacity .16s ease .08s}
     .search-clear[hidden]{display:none}
     .search-clear:hover{background:var(--line)}
-    .search-clear:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .search-clear:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:2px}
     /* —— 分类 tag 小卡（仿 Luma Browse by Category，缩小版）：只显示彩色线条图标 + 分类名 —— */
     .cat-tags{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 6px}
     /* 手机端两行分组容器；桌面端 display:contents，按钮直接进上面的网格，布局不变 */
@@ -166,7 +173,7 @@
     /* 选中态低调：略亮底色 + 浅边框 + 小对勾；不加粗、不用亮黄色 */
     .cat-tag.active{background:var(--surface-2);border-color:#4c4c54}
     .cat-tag.active .cat-check{opacity:1}
-    .cat-tag:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .cat-tag:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:2px}
     /* —— 费用 tab / 时间筛选 —— */
     .tabs-wrap{position:sticky;top:0;z-index:20;padding:10px 0;background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:10px}
     .tabs{display:flex;gap:7px;padding:0;width:max-content;max-width:100%}
@@ -176,13 +183,13 @@
     .fee-opt-txt{gap:7px}
     .fee-btn-ico{gap:0}
     .tab.active[data-filter="all"]{background:var(--ink);color:var(--paper);border-color:transparent}.tab.active[data-filter="free"]{background:var(--green);color:#fff;border-color:transparent}.tab.active[data-filter="paid"]{background:var(--orange-deep);color:#fff;border-color:transparent}.tab.active small{background:rgba(255,255,255,.22);color:inherit}
-    .tab:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .tab:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:2px}
     .time-filter{position:relative;flex:0 0 auto;margin-left:auto}
     .time-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700;white-space:nowrap;line-height:1.2}
     .time-btn svg{flex:0 0 auto}
     .time-btn .chev{transition:transform .16s ease;opacity:.72}
     .time-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
-    .time-btn:focus-visible,.time-option:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .time-btn:focus-visible,.time-option:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:2px}
     .time-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:252px;max-width:calc(100vw - 20px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:40}
     .time-menu[hidden]{display:none}
     .time-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:transparent;border-radius:9px;padding:10px 12px;cursor:pointer;font-weight:600;text-align:left;white-space:nowrap;color:var(--ink)}
@@ -201,7 +208,7 @@
     .fee-btn[data-f="paid"]{background:var(--orange-deep);color:#fff;border-color:transparent}
     .fee-btn .chev{transition:transform .16s ease;opacity:.72;flex:0 0 auto}
     .fee-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
-    .fee-btn:focus-visible,.fee-option:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .fee-btn:focus-visible,.fee-option:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:2px}
     .fee-menu{position:absolute;left:0;top:calc(100% + 8px);min-width:212px;max-width:calc(100vw - 20px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:40}
     .fee-menu[hidden]{display:none}
     .fee-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:transparent;border-radius:9px;padding:10px 12px;cursor:pointer;font-weight:600;text-align:left;white-space:nowrap;color:var(--ink)}
@@ -210,6 +217,29 @@
     .fee-option.active:hover{background:var(--ink)}
     .fee-option small{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:var(--surface-2);color:var(--muted);font-size:11px}
     .fee-option.active small{background:rgba(255,255,255,.22);color:inherit}
+    /* —— 活动地图（筛选按钮下方、时间轴上方）：Leaflet + OpenStreetMap，
+       小圆点 = 当前筛选出的活动（见 updateEventMap）。桌面在左栏高 320px，
+       手机全宽高 240px；瓦片用与详情页地图相同的反色滤镜贴合深色主题，
+       圆点在 overlay 层不受滤镜影响。isolation 把 Leaflet 内部高 z-index
+       关在容器内，不盖住 sticky 费用 tab。 —— */
+    .main-col{min-width:0}
+    .event-map-wrap{position:relative;z-index:0;isolation:isolate;margin:4px 0 18px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+    .event-map-wrap[hidden]{display:none}
+    #event-map{height:320px;width:100%;background:#17181a;direction:ltr;font-family:inherit;outline:none}
+    #event-map:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:-3px}
+    #event-map .leaflet-tile-pane{filter:invert(88%) hue-rotate(185deg) saturate(.6) brightness(.95)}
+    #event-map .leaflet-interactive{cursor:pointer}
+    .event-map-count{position:absolute;top:10px;inset-inline-end:10px;z-index:600;pointer-events:none;background:rgba(19,19,20,.84);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.35}
+    #event-map .leaflet-bar{border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:none}
+    #event-map .leaflet-bar a{background:#232326;color:var(--ink);border-bottom:1px solid var(--line)}
+    #event-map .leaflet-bar a:hover{background:#2e2e33}
+    #event-map .leaflet-control-attribution{background:rgba(19,19,20,.72);color:var(--muted);font-size:10px;padding:1px 6px}
+    #event-map .leaflet-control-attribution a{color:#c7c7ce}
+    .leaflet-tooltip.event-map-tip{background:#232326;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);font-family:inherit;font-size:13px;line-height:1.35;max-width:260px;white-space:normal;padding:8px 11px}
+    .leaflet-tooltip.event-map-tip strong{display:block;font-weight:700}
+    .leaflet-tooltip.event-map-tip div{color:var(--muted);font-size:12px;margin-top:2px}
+    .leaflet-tooltip-top.event-map-tip:before{border-top-color:#232326}
+    @media(max-width:640px){#event-map{height:240px}.event-map-wrap{margin-bottom:14px}}
     /* —— 时间轴 + 日期段 —— */
     #calendar{margin-top:0;min-width:0}
     .day{position:relative;padding-inline-start:30px;margin:0 0 34px;scroll-margin-top:84px}
@@ -224,7 +254,7 @@
     .events{display:flex;flex-direction:column;gap:12px}
     .event{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;cursor:pointer;text-align:left;width:100%;transition:background .16s ease,border-color .16s ease}
     .event:hover{background:#242427;border-color:#3a3a40}
-    .event:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .event:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:2px}
     .event-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
     .card-time{font-size:12.5px;font-weight:600;color:var(--faint);letter-spacing:.01em;margin-bottom:5px;overflow-wrap:break-word}
     .event h2{font-size:16.5px;font-weight:700;line-height:1.3;letter-spacing:-.01em;margin:0 0 7px;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -233,7 +263,7 @@
     .venue-row span,.where span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
     .where-link{color:var(--link);text-decoration:underline;text-underline-offset:2px;font-weight:600}
     .where-link span{text-decoration:underline}
-    .where-link:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:4px}
+    .where-link:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:2px;border-radius:4px}
     .card-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:11px}
     .price{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--pill-bg);color:var(--pill-tx);line-height:1.35}
     .media-wrap{position:relative;flex:0 0 auto;width:112px;height:112px;align-self:flex-start;border-radius:12px;overflow:hidden;background:var(--surface-2)}
@@ -263,7 +293,7 @@
     .cal-nav{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;padding:0}
     .cal-nav:hover:not(:disabled){background:var(--surface-2);color:var(--ink)}
     .cal-nav:disabled{opacity:.26;cursor:default}
-    .cal-nav:focus-visible,.cal-day:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+    .cal-nav:focus-visible,.cal-day:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:1px}
     [dir="rtl"] .cal-nav svg{transform:scaleX(-1)}
     .cal-week,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
     .cal-week span{text-align:center;font-size:12px;font-weight:700;color:var(--faint);padding:4px 0 8px;overflow:hidden}
@@ -277,7 +307,7 @@
     .cal-day.is-today .cal-dot{background:#ff8fa3}
     .cal-day.is-current{background:var(--surface-2);font-weight:800}
     .cal-day.is-selected{box-shadow:inset 0 0 0 1.5px #4c4c54;font-weight:800}
-    /* —— 详情面板（仿 Luma）：顶部栏 »/Copy Link/Event Page/上下条 + 方图 + 日期/地点块 + 费用卡 + Location 地图 —— */
+    /* —— 详情面板（仿 Luma）：顶部栏 »/Copy Link/Event Page/上下条 + 方图 + 日期/地点块 + 费用卡 + Location 地址 —— */
     dialog{position:fixed;top:0;right:0;bottom:0;left:auto;margin:0;width:min(620px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;padding:0;border:0;border-left:1px solid var(--line);border-radius:0;background:#19191b;color:var(--ink);box-shadow:-28px 0 70px rgba(0,0,0,.55);overflow:hidden}
     dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
     dialog[open]{display:flex;flex-direction:column;animation:sheet-in .32s cubic-bezier(.32,.72,.24,1)}
@@ -294,12 +324,14 @@
     .dlg-nav{width:40px;height:40px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;background:var(--surface-2);color:var(--ink);cursor:pointer;padding:0}
     .dlg-nav:hover:not(:disabled){background:#333338}
     .dlg-nav:disabled{opacity:.3;cursor:default}
-    .dlg-close:focus-visible,.dlg-btn:focus-visible,.dlg-nav:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+    .dlg-close:focus-visible,.dlg-btn:focus-visible,.dlg-nav:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:2px}
     .modal-scroll{flex:1 1 auto;overflow-y:auto;min-height:0}
     .modal-body{padding:26px 30px 36px}
-    .modal-media{position:relative;width:min(400px,100%);margin:2px auto 24px}
+    /* 详情图只作小横幅（图片不重要，空间留给标题／日期／地点／费用）：
+       全宽裁切高 210px（手机 180px），点图仍可看原图，非原图标签保留。 */
+    .modal-media{position:relative;width:100%;margin:0 auto 18px}
     .modal-media a{display:block;border-radius:16px;overflow:hidden}
-    .modal-img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:var(--surface-2)}
+    .modal-img{width:100%;height:210px;object-fit:cover;display:block;background:var(--surface-2)}
     .modal-img[hidden]{display:none}
     .modal-media .img-badge{right:10px;bottom:10px}
     dialog h2{font-size:clamp(26px,4.6vw,34px);line-height:1.16;margin:0 0 20px;letter-spacing:-.02em;font-weight:800;overflow-wrap:anywhere}
@@ -310,7 +342,7 @@
     .dlg-row-main{font-size:16.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;padding-top:2px}
     .dlg-row-main a{color:var(--ink);text-decoration:none}
     .dlg-row-main a:hover{text-decoration:underline;text-underline-offset:3px}
-    .dlg-row-main a:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:4px}
+    .dlg-row-main a:focus-visible{outline:2px solid rgba(244,244,245,.65);outline-offset:2px;border-radius:4px}
     .dlg-row-sub{font-size:14.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
     .desc{font-size:15px;color:var(--muted);margin:20px 0 0;line-height:1.65;overflow-wrap:anywhere}
     .ticket-card{margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.015)}
@@ -323,9 +355,6 @@
     .loc-venue{font-size:17px;font-weight:700;overflow-wrap:anywhere}
     .loc-addr-row{display:flex;align-items:flex-start;gap:10px;margin-top:3px}
     .loc-addr{flex:1 1 auto;min-width:0;font-size:14.5px;color:var(--muted);overflow-wrap:anywhere}
-    .loc-map{margin-top:16px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2)}
-    .loc-map[hidden]{display:none}
-    .loc-map iframe{display:block;width:100%;height:270px;border:0;filter:invert(88%) hue-rotate(185deg) saturate(.65) brightness(.96)}
     .loc-note{font-size:13.5px;color:var(--faint);margin:12px 0 0}
     .loc-note[hidden]{display:none}
     .art-note{font-size:11px;color:var(--muted);margin:16px 0 0}
@@ -372,6 +401,7 @@
       .venue-row,.where{font-size:12.5px}
       .media-wrap,.date-art{width:92px;height:92px;border-radius:10px}
       .modal-body{padding:20px 18px 30px}
+      .modal-img{height:180px}
       .dlg-topbar{gap:6px;padding:10px}
       .dlg-close,.dlg-nav{width:36px;height:36px}
       .dlg-btn{min-height:36px;padding:8px 10px;font-size:13px}
@@ -446,7 +476,13 @@
     </div></div>
 
     <div class="layout">
-      <section id="calendar" aria-live="polite"></section>
+      <div class="main-col">
+        <div class="event-map-wrap" id="event-map-wrap">
+          <div id="event-map" role="region" aria-label="活动地图"></div>
+          <span class="event-map-count" id="event-map-count" aria-live="polite"></span>
+        </div>
+        <section id="calendar" aria-live="polite"></section>
+      </div>
       <aside class="side-rail"><div class="mini-cal" id="mini-cal" role="group"></div></aside>
     </div>
   </main>
@@ -481,7 +517,6 @@
         <h3 id="dlabel-location">地点</h3>
         <div class="loc-venue" id="dialog-loc-venue"></div>
         <div class="loc-addr-row"><span class="loc-addr" id="dialog-loc-addr"></span><button class="copy-addr" id="dialog-copy" type="button" aria-label="复制地址">复制</button></div>
-        <div class="loc-map" id="dialog-map-wrap"><iframe id="dialog-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Google Maps"></iframe></div>
         <p class="loc-note" id="dialog-loc-note" hidden></p>
       </section>
       <div class="manual-copy" id="manual-copy" hidden><p class="manual-copy-hint" id="manual-copy-hint"></p><textarea class="manual-copy-text" id="manual-copy-text" readonly rows="3" aria-label="link"></textarea></div>
@@ -491,11 +526,15 @@
   </dialog>
 
   <script src="assets/map-helpers.js"></script>
+  <script src="assets/leaflet.min.js"></script>
   <!-- 语言数据文件（i18n-*.js）不再在打开页面时全部下载：改由主脚本按需加载——
        首屏只加载当前语言的那一份，其余语言在用户切换语言时才加载（见 ensureLangData）。 -->
   <script>
     // —— 8 种语言（按圣地亚哥县人口）/ 8 languages: saved choice first, then browser language, default English ——
     const LANG_KEY='sd-lang-v1';
+    // 记录最近一次输入方式：点按时不显示焦点框，键盘 Tab 时才显示（见 CSS）。
+    document.addEventListener('pointerdown',()=>{document.documentElement.dataset.input='pointer'},true);
+    document.addEventListener('keydown',ev=>{if(ev.key==='Tab')document.documentElement.dataset.input='keyboard'},true);
     const LANG_META={zh:{html:'zh-CN',name:'中文',dir:'ltr'},en:{html:'en',name:'English',dir:'ltr'},es:{html:'es',name:'Español',dir:'ltr'},tl:{html:'tl',name:'Tagalog',dir:'ltr'},vi:{html:'vi',name:'Tiếng Việt',dir:'ltr'},ar:{html:'ar',name:'العربية',dir:'rtl'},ko:{html:'ko',name:'한국어',dir:'ltr'},ja:{html:'ja',name:'日本語',dir:'ltr'}};
     function detectLang(){try{const dl=window.__DL_LANG__;if(dl&&LANG_META[dl]){try{localStorage.setItem(LANG_KEY,dl)}catch(_){} return dl}}catch(_){}
       try{const saved=localStorage.getItem(LANG_KEY);if(saved&&LANG_META[saved])return saved}catch(_){}
@@ -5497,6 +5536,61 @@
     // 写 lastChecked=2027-01-01（简报确认无变化+修改确认 48 条；新增 13 条已在卡内写明）：
     ["fairmont-lights", "fiesta-lights-1127", "viejas-ice-rink", "jungle-bells", "brick-model-railroading-1220", "seaworld-kwanzaa", "skating-by-sea", "let-there-be-light-history", "lightscape-1225", "rady-ice-rink", "ncm-party-crowns-0102", "balboa-scavenger-hunt", "fox-point-farm-tours", "skate-craft-mingei", "wild-holidays", "legoland-free-return-2027", "seaworld-christmas", "washed-ashore-nat", "lightshow-spectacular", "trolley-lights-tour", "hoteldel-holiday-lodge", "polar-bear-plunge-0101", "first-day-hikes-0101", "wingin-it-nat", "dance-pants-bash-missionhills-0102", "mandarin-storytime-cmr-0102", "lego-club-tierrasanta-0130", "winter-reading-kickoff-0102", "spot-adoption-carlsbad-0102", "swiss-village", "family-movie-matinee-cardiff-0102", "botanical-wonderland", "homedepot-workshops", "seaworld-asl-saturdays-0102", "legoland-monster-jam-reveal-0102", "seaworld-ocean-discovery-days", "poway-winter-festival-special-needs-0109", "east-county-card-show-0110", "tecolote-snow-day-0116", "curious-george-poway-0116", "jurassic-quest", "axolotl-garden", "sea-life-elf", "lego-free-play-clairemont-0102", "harmony-grove-lights-escondido", "seaworld-mardi-gras-0123", "delmar-holiday-display", "christmas-card-lane"].forEach(id=>{const e=events.find(x=>x.id===id);if(e)e.lastChecked='2027-01-01';});
     events.forEach(e=>{if(occurrenceMap[e.id]){occurrenceMap[e.id]=[...new Set(occurrenceMap[e.id].filter(d=>d!==e.group&&d>='2027-01-01'&&d<='2027-02-08'))].sort();}});
+    // 2027-01-01 活动地图补坐标：以下 141 个活动此前没有 venueCoords，按活动
+    // 地址用 OpenStreetMap Nominatim 地理编码（2027-01-01，逐条核对门牌／
+    // 场馆名与城市、均落在圣地亚哥县范围内；同地址活动共用同一坐标），供
+    // 首页筛选下方地图打点与地图导航链接用。线上／多地点／地址待确认等
+    // 无可用地址的活动不补坐标、地图上不打点，绝不放到假位置。每日更新
+    // 新增活动时照此补坐标即可，地图会自动多一个点。
+    Object.assign(venueCoords,{
+      'accessibility-mornings-fleet-0116':[32.73071,-117.14699],'ainsley-rd-lights':[32.78142,-117.15089],'all-peoples-celebration-0118':[32.72662,-117.1477],
+      'amigos-christmas-lights-carlsbad':[33.10844,-117.2273],'ammonite-place-lights':[33.1015,-117.25601],'art-club-cardiff-0108':[33.02196,-117.28142],
+      'autism-tree-fun-run-0116':[32.61929,-116.96626],'baby-storytime-cardiff':[33.02196,-117.28142],'baby-storytime-solana-1224':[32.99431,-117.26276],
+      'balboa-chinese-new-year-fair-0206':[32.72896,-117.15292],'ballet-lights-sleeping-beauty-0117':[32.75528,-117.05461],'benevente-light-show-oceanside':[33.2201,-117.31149],
+      'birch-indigenous-ocean-day-0131':[32.8659,-117.2506],'books-art-storytime-sdma-0114':[32.73217,-117.15045],'bp-free-0126':[32.72754,-117.15384],
+      'bp-free-0202':[32.73071,-117.14699],'bressi-ranch-lights':[33.12604,-117.25681],'brick-model-railroading-1220':[32.73116,-117.14889],
+      'buns-babies-fit4mom-0111':[32.79223,-117.04459],'candy-cane-lane-coronado':[32.69726,-117.18595],'candy-cane-lane-san-marcos':[33.15735,-117.14587],
+      'carlsbad-christmas-house-romeria':[33.08495,-117.24454],'carlsbad-christmas-house-tern':[33.1093,-117.28566],'challenge-island-slimetopia-0202':[32.5535,-117.0415],
+      'chimes-cardiff-0106':[33.02196,-117.28142],'christmas-candy-land-chula':[32.63238,-117.04904],'christmas-train-village-carmel-valley':[32.92744,-117.20138],
+      'cmod-monday-open-1228':[33.12431,-117.08257],'convoy-rising-lny-0124':[32.82842,-117.15431],'crafts-kids-luan-1222':[32.78326,-117.17004],
+      'cuentos-espanol-solana-1223':[32.99431,-117.26276],'curious-george-poway-0116':[32.99389,-117.02486],'dance-pants-bash-missionhills-0102':[32.74957,-117.16524],
+      'dance-party-poway-0102':[32.95599,-117.04593],'dance-party-solana-0108':[32.99431,-117.26276],'delmar-lny-lion-dance-0130':[32.95783,-117.26431],
+      'disney-on-ice-jump-in-0121':[32.7553,-117.21227],'diy-crafternoon-cardiff':[33.02196,-117.28142],'drum-new-year-mom-0103':[33.12725,-117.31705],
+      'east-county-card-show-0110':[32.79598,-116.96171],'evening-star-lights':[32.98084,-117.02689],'family-art-adventures-sdma-0109':[32.73217,-117.15045],
+      'family-movie-matinee-cardiff-0102':[33.02196,-117.28142],'forward-house-lights':[32.72846,-117.16363],'franklin-tortoise-solana':[32.99431,-117.26276],
+      'fun-movie-friday-rsf-0108':[33.02102,-117.20554],'giant-tree-rees-rd':[33.1434,-117.11916],'guided-nature-walks-mission-trails':[32.8208,-117.0572],
+      'gyminny-bungee-trampoline-1219':[33.01821,-117.10223],'harmony-grove-lights-escondido':[33.10264,-117.11961],'history-in-motion-0110':[32.73569,-117.21545],
+      'kamishibai-storybox-sanysidro':[32.5535,-117.0415],'kids-crafternoon-solana-0105':[32.99431,-117.26276],'kids-snow-day-chula-0107':[32.63634,-116.96589],
+      'kpbs-clifford-cmod-0116':[33.12431,-117.08257],'lake-jennings-winter-break-1218':[32.85215,-116.88665],'lamesa-clothing-swap-0130':[32.76643,-117.0233],
+      'lego-club-tierrasanta-0130':[32.8255,-117.0915],'lego-dropin-cardiff-1223':[33.02196,-117.28142],'lego-free-play-clairemont-0102':[32.82832,-117.20644],
+      'lego-power-hour-missionhills-1223':[32.74957,-117.16524],'legoland-monster-jam-reveal-0102':[33.12821,-117.31488],'let-there-be-light-history':[32.73116,-117.14889],
+      'little-owlets-tecolote-0119':[32.77476,-117.20108],'luan-preschool-storytime-1226':[32.78326,-117.17004],'lunar-lion-dance-lindavista-0130':[32.78326,-117.17004],
+      'lunar-new-year-mv-0121':[32.7794,-117.127],'magic-piano-chopin-0123':[32.84175,-117.27431],'make-at-mingei-0117':[32.73111,-117.15094],
+      'manchester-financial-building-lights':[32.73167,-117.16082],'mandarin-storytime-cmr-0102':[32.98172,-117.07385],'materials-lab-ink-ncm-1220':[32.71072,-117.16518],
+      'mcasd-play-day-0110':[32.84455,-117.278],'midday-music-central-0122':[32.70891,-117.15414],'mlk-community-parade-0123':[32.70347,-117.03865],
+      'mlk-day-worldbeat-0118':[32.72721,-117.14957],'mlk-park-cleanup-oceanside-0123':[33.21683,-117.30439],'music-of-nature-sandieguito-0109':[33.00266,-117.23436],
+      'ncm-party-crowns-0102':[32.71072,-117.16518],'noor-mena-soccer-festival-0103':[33.00374,-117.11627],'oceanside-spider-house':[33.25484,-117.26782],
+      'painted-desert-lights':[33.01768,-117.02685],'pajama-storytime-point-loma':[32.74008,-117.22942],'pajama-storytime-scripps-0105':[32.91177,-117.10172],
+      'parents-night-out-starlight-0108':[32.76682,-117.05825],'pj-storytime-bookstar':[32.74599,-117.21025],'play-to-learn-solana-1230':[32.99431,-117.26276],
+      'pool-pizza-party':[32.83379,-117.19044],'preschool-storytime-cardiff-0108':[33.02196,-117.28142],'preschool-storytime-missionhills-1223':[32.74957,-117.16524],
+      'read-to-dragon-escondido-0108':[33.12089,-117.07976],'resolution-run-0109':[32.77766,-117.20973],'rhythm-movement-storytime-ob':[32.74548,-117.24721],
+      'san-airport-surfboard-tree':[32.73336,-117.19225],'san-elijo-hills-lights':[33.09699,-117.19517],'saturday-stories-central-0109':[32.70891,-117.15414],
+      'saturday-storytime-bn-encinitas-0102':[33.06518,-117.26541],'sd-auto-show-0101':[32.70638,-117.16193],'sd-lunar-new-year-festival-0205':[32.7469,-117.09898],
+      'sdma-storytime-tour-0114':[32.73217,-117.15045],'sdmrm-free-0114':[32.73116,-117.14827],'sea-otters-imax-fleet-1231':[32.73138,-117.14815],
+      'seaworld-lunar-new-year-0123':[32.7642,-117.2263],'seaworld-mardi-gras-0123':[32.76373,-117.22671],'sensory-hour-skyzone-carlsbad':[33.133,-117.251],
+      'sesame-elmo-furry-fun-fest-0109':[32.58743,-117.01183],'sky-ranch-santee':[32.83515,-116.95465],'slow-down-swap-hillcrest-0125':[32.74534,-117.16002],
+      'snead-street-lights':[33.1849,-117.31683],'sofia-teddy-bear-tree':[32.7158,-117.16428],'splat-boom-bang-mom-0109':[33.12725,-117.31705],
+      'sports-camp-jr-mlk-0118':[32.81112,-117.18109],'spot-adoption-carlsbad-0102':[33.17727,-117.32638],'stay-and-play-storytime-central-1223':[32.70891,-117.15414],
+      'storytime-camille-bluebird-1230':[32.74567,-117.25177],'storytime-studio-ncm-1231':[32.71072,-117.16518],'strong-start-kids-0109':[32.74041,-116.94217],
+      'sunday-art-club-mgb-1227':[32.74097,-117.21231],'sunday-family-fun-san-elijo-0103':[33.01334,-117.27424],'tecolote-snow-day-0116':[32.77175,-117.20371],
+      'temple-lights-lajolla':[32.8664,-117.2287],'tierrasanta-evening-market-0108':[32.82545,-117.10815],'tinseltown-lakeside':[32.86299,-116.94363],
+      'toddler-storytime-solana-1221':[32.99431,-117.26276],'toddler-storytime-yoga-solana-0106':[32.99431,-117.26276],'toddler-time-cardiff-1224':[33.02196,-117.28142],
+      'toontown-christmas-sabre':[32.938,-117.07868],'trolley-lights-tour':[32.7538,-117.19583],'tutu-princess-ballet-storytime-0128':[32.7538,-117.14626],
+      'warrior-spirit-5k-carlsbad-0206':[33.11487,-117.30713],'washed-ashore-nat':[32.73153,-117.15017],'watershed-warriors-rancho-santa-fe-0130':[33.02633,-117.20498],
+      'whale-watch-festival-cabrillo-0206':[32.70611,-117.24909],'whistle-club-ireland-0109':[32.72896,-117.15292],'willow-walk-lights':[33.27604,-117.29304],
+      'wingin-it-nat':[32.73153,-117.15017],'wings-over-wetlands-0123':[33.01334,-117.27424],'winter-magic-light-show-san-marcos':[33.16639,-117.1818],
+      'winter-reading-finale-0126':[32.73146,-117.15265],'winter-reading-kickoff-0102':[32.96135,-117.1875],'zoo-day-bilingual-moms-0126':[32.73599,-117.15065]
+    });
     function derivedEvents(){
       const out=[];
       events.forEach(e=>{out.push({...e,uid:e.id+'@'+e.group});(occurrenceMap[e.id]||[]).forEach(group=>{const dt=new Date(group+'T12:00:00-08:00');out.push({...e,group,date:fmtDate(dt),dayLabel:fmtDay(dt),time:timeOverrides[e.id+'@'+group]||e.time,uid:e.id+'@'+group})})});
@@ -5753,11 +5847,80 @@
       const view=derivedEvents();
       currentView=view;
       const match=e=>(filter==='all'||e.type===filter)&&inTimeRange(e)&&inSearch(e)&&inCategory(e);
-      const groups=[...new Set(view.filter(match).map(e=>e.group))];
+      const matched=view.filter(match);
+      const groups=[...new Set(matched.map(e=>e.group))];
       feed={view:view,match:match,groups:groups,next:0};
+      // 地图圆点与下方列表用同一批筛选结果：分类多选／费用 tab／时间下拉／
+      // 搜索任何一个变化都会走 render()，圆点随之增减（见 updateEventMap）。
+      updateEventMap(matched);
       if(!groups.length){const empty=document.createElement('div');empty.className='empty';empty.style.display='block';empty.textContent=searchQuery?T('noResults'):T('empty');calendar.appendChild(empty);feed=null;if(typeof calSyncFromScroll==='function')calSyncFromScroll();return;}
       appendBatch();
       if(typeof calSyncFromScroll==='function')calSyncFromScroll();
+    }
+    // —— 活动地图：Leaflet + OpenStreetMap 瓦片（无 API key），在筛选按钮
+    // 下方、时间轴上方。每个当前筛选出的活动一个小圆点（同一活动多个场次
+    // 只打一个点，取筛选结果里最早的一场），坐标来自 venueCoords（活动
+    // 地址地理编码后写死在数据里）；没有坐标的活动（线上／多地点／地址
+    // 待确认等）不打点，绝不放到假位置。点圆点打开该活动的详情面板，
+    // 悬停／点按显示活动名。筛选变化时 render() 把同一批结果传进来重画
+    // 圆点并缩放到能看全这些点；Leaflet 加载失败时整块地图隐藏，
+    // 列表照常可用。 ——
+    const MAP_UI={
+      zh:{aria:'活动地图：圆点是当前筛选出的活动，点击圆点查看详情',count:'地图上 {n} 个活动'},
+      en:{aria:'Event map: dots are the events matching the current filters; select a dot for details',count:'{n} events on map'},
+      es:{aria:'Mapa de eventos: los puntos son los eventos que coinciden con los filtros actuales; toca un punto para ver detalles',count:'{n} eventos en el mapa'},
+      tl:{aria:'Mapa ng mga event: ang mga tuldok ay mga event na tugma sa kasalukuyang filter; pindutin ang tuldok para sa detalye',count:'{n} event sa mapa'},
+      vi:{aria:'Bản đồ sự kiện: các chấm là sự kiện khớp với bộ lọc hiện tại; chạm vào một chấm để xem chi tiết',count:'{n} sự kiện trên bản đồ'},
+      ar:{aria:'خريطة الفعاليات: النقاط هي الفعاليات المطابقة لعوامل التصفية الحالية؛ اضغط على نقطة لعرض التفاصيل',count:'{n} فعالية على الخريطة'},
+      ko:{aria:'행사 지도: 점은 현재 필터에 맞는 행사이며, 점을 누르면 상세를 볼 수 있습니다',count:'지도에 {n}개 행사'},
+      ja:{aria:'イベントマップ：点は現在の絞り込みに合うイベントです。点を押すと詳細が開きます',count:'地図に {n} 件のイベント'}
+    };
+    function mapT(k){const u=MAP_UI[LANG]||MAP_UI.en;return u[k]||MAP_UI.en[k]}
+    let eventMap=null,eventMapLayer=null;
+    function updateEventMap(matched){
+      const wrap=document.getElementById('event-map-wrap');
+      const el=document.getElementById('event-map');
+      if(!wrap||!el)return;
+      if(typeof L==='undefined'){wrap.hidden=true;return}
+      wrap.hidden=false;
+      const seen=new Set(),dots=[];
+      (matched||[]).forEach(e=>{
+        if(seen.has(e.id))return;seen.add(e.id);
+        const c=venueCoords[e.id];
+        if(c&&isFinite(c[0])&&isFinite(c[1]))dots.push({e:e,c:c});
+      });
+      try{
+        if(!eventMap){
+          eventMap=L.map(el,{scrollWheelZoom:false});
+          eventMap.setView([32.95,-117.15],9);
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(eventMap);
+          eventMapLayer=L.layerGroup().addTo(eventMap);
+          window.addEventListener('resize',()=>{if(eventMap)eventMap.invalidateSize()});
+        }
+        el.setAttribute('aria-label',mapT('aria'));
+        eventMapLayer.clearLayers();
+        const pts=[];
+        dots.forEach(d=>{
+          const m=L.circleMarker(d.c,{radius:5,color:'#ffffff',weight:1.5,fillColor:'#2f9e6e',fillOpacity:.95});
+          const tip=document.createElement('div');
+          const t=document.createElement('strong');t.textContent=d.e.title;tip.appendChild(t);
+          const sub=document.createElement('div');
+          sub.textContent=(d.e.date||'')+(d.e.place?' · '+d.e.place.split('·')[0].trim():'');
+          tip.appendChild(sub);
+          m.bindTooltip(tip,{direction:'top',offset:[0,-6],className:'event-map-tip'});
+          m.on('click',()=>openEvent(d.e));
+          m.on('mouseover',()=>m.setRadius(7));
+          m.on('mouseout',()=>m.setRadius(5));
+          m.addTo(eventMapLayer);
+          pts.push(d.c);
+        });
+        const chip=document.getElementById('event-map-count');
+        if(chip)chip.textContent=mapT('count').replace('{n}',dots.length);
+        eventMap.invalidateSize();
+        if(pts.length===1)eventMap.setView(pts[0],13,{animate:false});
+        else if(pts.length>1)eventMap.fitBounds(L.latLngBounds(pts),{padding:[26,26],maxZoom:13,animate:false});
+        else eventMap.setView([32.95,-117.15],9,{animate:false});
+      }catch(_){wrap.hidden=true}
     }
     // —— 搜索默认收起为图标：点右上角搜索图标后在同一行内向左展开成
     // 输入框并自动聚焦（覆盖标题行右侧，不推下内容），输入实时过滤
@@ -5860,20 +6023,15 @@
       document.getElementById('dialog-loc-venue').textContent=venueTxt;
       document.getElementById('dialog-loc-addr').textContent=fullAddr;
       const copyBtn=document.getElementById('dialog-copy');copyBtn.textContent=T('copy');copyBtn.classList.remove('copied');copyBtn.style.display=fullAddr?'':'none';
-      // 内嵌地图：Google Maps 按地址查询（q=<address>&output=embed，无需 key），
-      // 面板打开时才设置 src 懒加载；地址待确认时不嵌、如实标注。
-      const mapWrap=document.getElementById('dialog-map-wrap');
-      const mapFrame=document.getElementById('dialog-map');
+      // Location 区不再内嵌 Google 地图（2027-01-01 用户要求去掉）：
+      // 只保留场馆名链接（点开 Google 地图）、完整地址与复制按钮；
+      // 地址待确认时如实标注。首页筛选下方的活动地图不受影响。
       const mapNote=document.getElementById('dialog-loc-note');
-      const mapQ=(placeTxt||addrTxt).replace(/·/g,', ').trim();
       const addrUnconfirmed=/待确认|未确认|TBA|to be confirmed/i.test(placeTxt+' '+addrTxt);
-      if(mapQ&&!addrUnconfirmed&&!isVaguePlace(placeTxt)&&!isVaguePlace(addrTxt)){
-        mapWrap.hidden=false;mapNote.hidden=true;
-        const mapSrc='https://www.google.com/maps?q='+encodeURIComponent(mapQ)+'&output=embed';
-        if(mapFrame.getAttribute('src')!==mapSrc)mapFrame.src=mapSrc;
-      }else{
-        mapWrap.hidden=true;mapFrame.removeAttribute('src');
+      if(addrUnconfirmed||isVaguePlace(placeTxt)||isVaguePlace(addrTxt)){
         mapNote.hidden=false;mapNote.textContent=T('addrTba');
+      }else{
+        mapNote.hidden=true;
       }
       // 费用卡（仿 Get Tickets 样式，只展示现有 price/cost，不做购票）
       document.getElementById('dialog-price').textContent=e.price;
